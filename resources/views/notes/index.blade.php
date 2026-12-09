@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saisie des notes - Institut JIKAZE</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        h1 { color: #243b53; }
+
+        p { color: #555; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2874a6;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f4f6f9;
+        }
+
+        a {
+            display: inline-block;
+            padding: 9px 12px;
+            background: #2874a6;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background: #d5f5e3;
+            color: #196f3d;
+        }
+
+        .erreur {
+            background: #fce4e4;
+            color: #922b21;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Saisie des notes des élèves</h1>
+
+    <p>
+        Sélectionnez une évaluation pour afficher les élèves concernés
+        et saisir leurs notes.
+    </p>
+
+    @if (session('success'))
+        <div class="message">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="message erreur">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if ($evaluations->isEmpty())
+        <p>Aucune évaluation n'est disponible pour le moment.</p>
+    @else
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Évaluation</th>
+                    <th>Type</th>
+                    <th>Année scolaire</th>
+                    <th>Période</th>
+                    <th>Classe</th>
+                    <th>Matière</th>
+                    <th>Date</th>
+                    <th>Barème</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach ($evaluations as $evaluation)
+                    <tr>
+                        <td>{{ $evaluation->titre }}</td>
+                        <td>{{ $evaluation->type }}</td>
+                        <td>
+                            {{ $evaluation->periodeScolaire->anneeScolaire->nom }}
+                        </td>
+                        <td>{{ $evaluation->periodeScolaire->nom }}</td>
+                        <td>{{ $evaluation->classe->nom }}</td>
+                        <td>{{ $evaluation->matiere->nom }}</td>
+                        <td>
+                            {{ $evaluation->date_evaluation->format('d/m/Y') }}
+                        </td>
+                        <td>{{ $evaluation->bareme }} points</td>
+                        <td>
+                            <a href="{{ route('notes.create', ['evaluation_id' => $evaluation->id]) }}">
+                                Saisir les notes
+                            </a>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            {{ $evaluations->links() }}
+        </div>
+
+    @endif
+
+</div>
+
+</body>
+</html>
