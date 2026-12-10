@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reçu de paiement - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Reçu de paiement - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             margin: 30px;
@@ -57,10 +57,9 @@
             }
         }
     </style>
-</head>
+@endpush
 
-<body>
-
+@section('content')
 <div class="recu">
 
     <div class="entete">
@@ -167,6 +166,4 @@
         Retour à la liste
     </a>
 </div>
-
-</body>
-</html>
+@endsection

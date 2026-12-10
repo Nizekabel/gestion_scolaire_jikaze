@@ -1,190 +1,112 @@
 <?php
 
+use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\ParametreController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EleveAuthController;
+use App\Http\Controllers\ElevePortalController;
+use App\Http\Controllers\FinanceDashboardController;
+use App\Http\Controllers\PrefectDashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SecretaryDashboardController;
+use App\Http\Controllers\TeacherPortalController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\EleveController;
-use App\Http\Controllers\AnneeScolaireController;
-use App\Http\Controllers\PeriodeScolaireController;
-use App\Http\Controllers\EvaluationController;
-use App\Http\Controllers\NoteController;
-use App\Http\Controllers\InscriptionController;
-use App\Http\Controllers\ChangementClasseController;
-use App\Http\Controllers\HistoriqueScolaireController;
-use App\Http\Controllers\CertificatInscriptionController;
-use App\Http\Controllers\ListeClasseController;
-use App\Http\Controllers\StatistiqueController;
-use App\Http\Controllers\TypeFraisScolaireController;
-use App\Http\Controllers\TarifFraisScolaireController;
-use App\Http\Controllers\PaiementFraisScolaireController;
-use App\Http\Controllers\CarnetRecuController;
-use App\Http\Controllers\ExportCarnetRecuController;
-use App\Http\Controllers\EtatFinancierController;
-use App\Http\Controllers\EtatFinancierEleveController;
-use App\Http\Controllers\MatiereController;
-use App\Http\Controllers\AffectationMatiereController;
-use App\Http\Controllers\ClasseController;
 
-// Page d'accueil
-Route::get('/', function () {
-    return view('welcome');
+Route::view('/', 'welcome')->name('accueil');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/connexion', [AuthController::class, 'create'])
+        ->name('connexion');
+
+    Route::post('/connexion', [AuthController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('connexion.store');
+
+    Route::get('/eleve/connexion', [EleveAuthController::class, 'create'])
+        ->name('eleve.login');
+
+    Route::post('/eleve/connexion', [EleveAuthController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('eleve.login.store');
 });
 
-// Gestion des élèves
-Route::get('/eleves', [EleveController::class, 'index'])
-    ->name('eleves.index');
+Route::post('/deconnexion', [AuthController::class, 'destroy'])
+    ->middleware('web')
+    ->name('deconnexion');
 
-Route::get('/eleves/create', [EleveController::class, 'create'])
-    ->name('eleves.create');
+Route::middleware('auth')->group(function (): void {
+    Route::get('/administration', [DashboardController::class, 'index'])
+        ->middleware('role:admin')
+        ->name('dashboard');
 
-Route::post('/eleves', [EleveController::class, 'store'])
-    ->name('eleves.store');
+    Route::get('/comptabilite', [FinanceDashboardController::class, 'index'])
+        ->middleware('role:accountant')
+        ->name('finance.dashboard');
 
-Route::get('/eleves/{eleve}', [EleveController::class, 'show'])
-    ->name('eleves.show');
+    Route::get('/enseignant', [TeacherPortalController::class, 'index'])
+        ->middleware('role:teacher')
+        ->name('teacher.dashboard');
 
-Route::get('/eleves/{eleve}/edit', [EleveController::class, 'edit'])
-    ->name('eleves.edit');
+    Route::get('/secretaire', [SecretaryDashboardController::class, 'index'])
+        ->middleware('role:secretary')
+        ->name('secretary.dashboard');
 
-Route::put('/eleves/{eleve}', [EleveController::class, 'update'])
-    ->name('eleves.update');
+    Route::get('/prefet', [PrefectDashboardController::class, 'index'])
+        ->middleware('role:prefect')
+        ->name('prefect.dashboard');
 
-Route::delete('/eleves/{eleve}', [EleveController::class, 'destroy'])
-    ->name('eleves.destroy');
+    require __DIR__.'/admin.php';
 
-// Historique scolaire d'un élève
-Route::get(
-    '/eleves/{eleve}/historique-scolaire',
-    [HistoriqueScolaireController::class, 'show']
-)->name('historiques_scolaires.show');
+    Route::middleware('role:admin,prefect,secretary,accountant,teacher')->group(function (): void {
+        Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profil/mot-de-passe', [ProfileController::class, 'updatePassword'])
+            ->name('profile.password.update');
 
-// Gestion des années scolaires
-Route::resource('annees-scolaires', AnneeScolaireController::class)
-    ->names('annees_scolaires');
+        Route::get('/notifications', [NotificationController::class, 'index'])
+            ->name('notifications.index');
+        Route::patch('/notifications/tout-lire', [NotificationController::class, 'readAll'])
+            ->name('notifications.read-all');
+        Route::patch('/notifications/{notification}', [NotificationController::class, 'read'])
+            ->name('notifications.read');
+    });
 
-// Activation d'une année scolaire
-Route::patch(
-    'annees-scolaires/{annees_scolaire}/activer',
-    [AnneeScolaireController::class, 'activer']
-)->name('annees_scolaires.activer');
+    Route::middleware('role:admin')->group(function (): void {
+        Route::get('/parametres', [ParametreController::class, 'edit'])
+            ->name('settings.edit');
+        Route::put('/parametres', [ParametreController::class, 'update'])
+            ->name('settings.update');
+    });
+});
 
-// Gestion des périodes scolaires
-Route::resource('periodes-scolaires', PeriodeScolaireController::class)
-    ->parameters(['periodes-scolaires' => 'periode_scolaire'])
-    ->names('periodes_scolaires');
+Route::middleware(['auth', 'role:student'])
+    ->prefix('eleve')
+    ->name('eleve.')
+    ->group(function (): void {
+        Route::get('/mot-de-passe', [ElevePortalController::class, 'editPassword'])
+            ->name('password.edit');
 
-// Activation d'une période scolaire
-Route::patch(
-    '/periodes-scolaires/{periode_scolaire}/activer',
-    [PeriodeScolaireController::class, 'activer']
-)->name('periodes_scolaires.activer');
+        Route::put('/mot-de-passe', [ElevePortalController::class, 'updatePassword'])
+            ->name('password.update');
 
-// Gestion des évaluations
-Route::resource('evaluations', EvaluationController::class);
+        Route::middleware('password.changed')->group(function (): void {
+            Route::get('/', [ElevePortalController::class, 'dashboard'])
+                ->name('dashboard');
 
-// Réactivation d'une évaluation
-Route::patch(
-    '/evaluations/{evaluation}/activer',
-    [EvaluationController::class, 'activer']
-)->name('evaluations.activer');
+            Route::get('/notes', [ElevePortalController::class, 'notes'])
+                ->name('notes');
 
-// Gestion des notes des élèves
-Route::resource('notes', NoteController::class);
+            Route::get('/bulletin', [ElevePortalController::class, 'bulletin'])
+                ->name('bulletin');
 
-// Gestion des inscriptions annuelles
-Route::resource('inscriptions', InscriptionController::class);
+            Route::get('/profil', [ElevePortalController::class, 'profile'])
+                ->name('profile');
 
-// Certificat d'inscription
-Route::get(
-    'inscriptions/{inscription}/certificat',
-    [CertificatInscriptionController::class, 'show']
-)->name('certificats_inscriptions.show');
+            Route::get('/notifications', [ElevePortalController::class, 'notifications'])
+                ->name('notifications');
 
-// État financier individuel d'un élève
-Route::get(
-    'inscriptions/{inscription}/etat-financier',
-    [EtatFinancierEleveController::class, 'show']
-)->name('etats_financiers.eleve');
-
-// Changement de classe d'un élève
-Route::get(
-    'inscriptions/{inscription}/changement-classe',
-    [ChangementClasseController::class, 'create']
-)->name('changements_classes.create');
-
-Route::post(
-    'inscriptions/{inscription}/changement-classe',
-    [ChangementClasseController::class, 'store']
-)->name('changements_classes.store');
-
-// Listes des élèves par classe
-Route::get(
-    '/listes-classes',
-    [ListeClasseController::class, 'index']
-)->name('listes_classes.index');
-
-// Statistiques scolaires
-Route::get(
-    '/statistiques',
-    [StatistiqueController::class, 'index']
-)->name('statistiques.index');
-
-// Gestion des matières
-Route::resource('matieres', MatiereController::class)
-    ->names('matieres');
-
-// Affectation des matières aux niveaux et aux options
-Route::get(
-    '/affectations-matieres',
-    [AffectationMatiereController::class, 'index']
-)->name('affectations_matieres.index');
-
-Route::post(
-    '/affectations-matieres',
-    [AffectationMatiereController::class, 'store']
-)->name('affectations_matieres.store');
-
-// Suppression individuelle d'une affectation
-Route::delete(
-    '/affectations-matieres/{type}/{parent}/{matiere}',
-    [AffectationMatiereController::class, 'destroy']
-)->name('affectations_matieres.destroy');
-
-// Gestion des classes
-Route::resource('classes', ClasseController::class)
-    ->parameters(['classes' => 'classe'])
-    ->names('classes');
-
-// Réactivation d'une classe
-Route::patch(
-    '/classes/{classe}/activer',
-    [ClasseController::class, 'activer']
-)->name('classes.activer');
-
-// Gestion des types de frais scolaires
-Route::resource('types-frais-scolaires', TypeFraisScolaireController::class)
-    ->names('types_frais_scolaires');
-
-// Gestion des tarifs des frais scolaires
-Route::resource('tarifs-frais-scolaires', TarifFraisScolaireController::class)
-    ->names('tarifs_frais_scolaires');
-
-// Gestion des paiements des frais scolaires
-Route::resource('paiements-frais-scolaires', PaiementFraisScolaireController::class)
-    ->names('paiements_frais_scolaires');
-
-// Exportation Excel du carnet des reçus
-Route::get(
-    '/carnet-recus/exporter',
-    [ExportCarnetRecuController::class, 'exporter']
-)->name('carnet_reçus.exporter');
-
-// Carnet des reçus
-Route::get(
-    '/carnet-recus',
-    [CarnetRecuController::class, 'index']
-)->name('carnet_reçus.index');
-
-// États financiers généraux
-Route::get(
-    '/etats-financiers',
-    [EtatFinancierController::class, 'index']
-)->name('etats_financiers.index');
+            Route::patch('/notifications/{notification}', [ElevePortalController::class, 'readNotification'])
+                ->name('notifications.read');
+        });
+    });

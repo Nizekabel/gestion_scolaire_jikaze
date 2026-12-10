@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Changement de classe - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Changement de classe - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Changement de classe</h2>
 
@@ -45,7 +43,7 @@
     <h3>Formulaire de changement</h3>
 
     @if ($errors->any())
-        <div style="color: red;">
+        <div class="alert alert-danger" role="alert">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
             <ul>
                 @foreach ($errors->all() as $erreur)
@@ -56,14 +54,14 @@
     @endif
 
     <form action="{{ route('changements_classes.store', $inscription->id) }}"
-          method="POST">
+          method="POST" class="card card-body shadow-sm">
 
         @csrf
 
         <div>
-            <label for="nouvelle_classe_id">Nouvelle classe :</label>
+            <label class="form-label" for="nouvelle_classe_id">Nouvelle classe :</label>
 
-            <select name="nouvelle_classe_id" id="nouvelle_classe_id" required>
+            <select class="form-select" name="nouvelle_classe_id" id="nouvelle_classe_id" required>
                 <option value="">-- Choisir une classe --</option>
 
                 @foreach ($classes as $classe)
@@ -86,8 +84,9 @@
         <br>
 
         <div>
-            <label for="date_changement">Date du changement :</label>
+            <label class="form-label" for="date_changement">Date du changement :</label>
             <input
+                class="form-control"
                 type="date"
                 name="date_changement"
                 id="date_changement"
@@ -100,8 +99,9 @@
         <br>
 
         <div>
-            <label for="motif">Motif du changement :</label>
+            <label class="form-label" for="motif">Motif du changement :</label>
             <textarea
+                class="form-control"
                 name="motif"
                 id="motif"
                 rows="4"
@@ -111,13 +111,11 @@
 
         <br>
 
-        <button type="submit">Enregistrer le changement</button>
+        <button class="btn btn-primary" type="submit">Enregistrer le changement</button>
 
-        <a href="{{ route('inscriptions.show', $inscription->id) }}">
+        <a class="btn btn-outline-secondary" href="{{ route('inscriptions.show', $inscription->id) }}">
             Annuler
         </a>
 
     </form>
-
-</body>
-</html>
+@endsection

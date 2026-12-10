@@ -12,12 +12,14 @@ class Matiere extends Model
         'code',
         'nom',
         'description',
+        'conversion_sur_dix',
         'statut',
     ];
 
     protected function casts(): array
     {
         return [
+            'conversion_sur_dix' => 'boolean',
             'statut' => 'boolean',
         ];
     }
@@ -40,5 +42,10 @@ class Matiere extends Model
     public function evaluations(): HasMany
     {
         return $this->hasMany(Evaluation::class);
+    }
+
+    public function affectationsEnseignants(): HasMany
+    {
+        return $this->hasMany(AffectationEnseignant::class);
     }
 }

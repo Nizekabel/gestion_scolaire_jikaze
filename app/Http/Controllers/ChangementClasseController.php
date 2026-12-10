@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ChangementClasse;
-use App\Models\Inscription;
-use App\Models\Eleve;
 use App\Models\Classe;
+use App\Models\Eleve;
+use App\Models\Inscription;
+use App\Services\JournalActiviteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -67,7 +68,7 @@ class ChangementClasseController extends Controller
             ->where('statut', true)
             ->first();
 
-        if (!$nouvelleClasse) {
+        if (! $nouvelleClasse) {
             throw ValidationException::withMessages([
                 'nouvelle_classe_id' => 'La classe sélectionnée est inactive.',
             ]);
@@ -103,6 +104,19 @@ class ChangementClasseController extends Controller
                     'classe_id' => $nouvelleClasse->id,
                 ]);
         });
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'changement de classe',
+            'Changements de classe',
+            'Changement de classe d’un élève.',
+            [
+                'inscription_id' => $inscription->id,
+                'eleve_id' => $inscription->eleve_id,
+                'ancienne_classe_id' => $inscription->getOriginal('classe_id'),
+                'nouvelle_classe_id' => $nouvelleClasse->id,
+            ]
+        );
 
         return redirect()
             ->route('inscriptions.show', $inscription->id)

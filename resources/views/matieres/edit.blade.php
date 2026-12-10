@@ -1,211 +1,113 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier une matière - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 25px;
-            color: #333;
-        }
+@section('title')
+Modifier une matière - Institut JIKAZE
+@endsection
 
-        .conteneur {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
+@section('content')
+<div class="container-fluid py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small fw-bold text-primary mb-1">Pédagogie</p>
+            <h1 class="h2 mb-2">Modifier une matière</h1>
+            <p class="text-secondary mb-0">{{ $matiere->nom }} — Code {{ $matiere->code }}</p>
+        </div>
+        <a class="btn btn-outline-secondary" href="{{ route('matieres.show', $matiere->id) }}">Retour aux détails</a>
+    </div>
 
-        h1 {
-            color: #1e3a8a;
-            margin-top: 0;
-        }
-
-        .sous-titre {
-            color: #64748b;
-            margin-bottom: 25px;
-        }
-
-        .champ {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        input, textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            font-size: 15px;
-        }
-
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .obligatoire {
-            color: #dc2626;
-        }
-
-        .erreur {
-            color: #dc2626;
-            font-size: 13px;
-            margin-top: 5px;
-        }
-
-        .erreurs {
-            background: #fee2e2;
-            color: #991b1b;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 25px;
-        }
-
-        .bouton {
-            display: inline-block;
-            padding: 11px 17px;
-            border-radius: 5px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            color: white;
-            font-size: 14px;
-        }
-
-        .enregistrer {
-            background: #15803d;
-        }
-
-        .retour {
-            background: #64748b;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="conteneur">
-
-    <h1>Modifier une matière</h1>
-
-    <p class="sous-titre">
-        INSTITUT JIKAZE – Gestion des matières scolaires
-    </p>
-
-    @if($errors->any())
-        <div class="erreurs">
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
-
-            <ul>
-                @foreach($errors->all() as $erreur)
+            <ul class="mb-0 mt-2">
+                @foreach ($errors->all() as $erreur)
                     <li>{{ $erreur }}</li>
                 @endforeach
             </ul>
         </div>
     @endif
 
-    <form action="{{ route('matieres.update', $matiere->id) }}" method="POST">
+    <div class="row">
+        <div class="col-12 col-xl-8">
+            <section class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form action="{{ route('matieres.update', $matiere->id) }}" method="POST">
+                        @csrf
+                        @method('PUT')
 
-        @csrf
-        @method('PUT')
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="code">Code de la matière <span class="text-danger">*</span></label>
+                            <input
+                                class="form-control @error('code') is-invalid @enderror"
+                                type="text"
+                                id="code"
+                                name="code"
+                                value="{{ old('code', $matiere->code) }}"
+                                maxlength="30"
+                                required
+                            >
+                            @error('code')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-        {{-- Code --}}
-        <div class="champ">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="nom">Nom de la matière <span class="text-danger">*</span></label>
+                            <input
+                                class="form-control @error('nom') is-invalid @enderror"
+                                type="text"
+                                id="nom"
+                                name="nom"
+                                value="{{ old('nom', $matiere->nom) }}"
+                                maxlength="255"
+                                required
+                            >
+                            @error('nom')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-            <label for="code">
-                Code de la matière <span class="obligatoire">*</span>
-            </label>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="description">Description <span class="text-secondary fw-normal">(facultative)</span></label>
+                            <textarea
+                                class="form-control @error('description') is-invalid @enderror"
+                                id="description"
+                                name="description"
+                                rows="4"
+                            >{{ old('description', $matiere->description) }}</textarea>
+                            @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-            <input
-                type="text"
-                id="code"
-                name="code"
-                value="{{ old('code', $matiere->code) }}"
-                maxlength="30"
-                required
-            >
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="conversion_sur_dix">Mode de calcul des périodes</label>
+                            <select
+                                class="form-select @error('conversion_sur_dix') is-invalid @enderror"
+                                id="conversion_sur_dix"
+                                name="conversion_sur_dix"
+                                required
+                            >
+                                <option value="0" {{ (string) old('conversion_sur_dix', (int) $matiere->conversion_sur_dix) === '0' ? 'selected' : '' }}>
+                                    Sans conversion sur 10
+                                </option>
+                                <option value="1" {{ (string) old('conversion_sur_dix', (int) $matiere->conversion_sur_dix) === '1' ? 'selected' : '' }}>
+                                    Convertir le résultat de chaque période sur 10
+                                </option>
+                            </select>
+                            <div class="form-text">Les coefficients des évaluations ne sont pas utilisés dans le cahier de côtes.</div>
+                            @error('conversion_sur_dix')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-            @error('code')
-                <div class="erreur">{{ $message }}</div>
-            @enderror
-
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+                            <a class="btn btn-outline-secondary" href="{{ route('matieres.show', $matiere->id) }}">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
         </div>
-
-        {{-- Nom --}}
-        <div class="champ">
-
-            <label for="nom">
-                Nom de la matière <span class="obligatoire">*</span>
-            </label>
-
-            <input
-                type="text"
-                id="nom"
-                name="nom"
-                value="{{ old('nom', $matiere->nom) }}"
-                maxlength="255"
-                required
-            >
-
-            @error('nom')
-                <div class="erreur">{{ $message }}</div>
-            @enderror
-
-        </div>
-
-        {{-- Description --}}
-        <div class="champ">
-
-            <label for="description">Description (facultative)</label>
-
-            <textarea
-                id="description"
-                name="description"
-            >{{ old('description', $matiere->description) }}</textarea>
-
-            @error('description')
-                <div class="erreur">{{ $message }}</div>
-            @enderror
-
-        </div>
-
-        <div class="actions">
-
-            <button type="submit" class="bouton enregistrer">
-                Enregistrer les modifications
-            </button>
-
-            <a href="{{ route('matieres.show', $matiere->id) }}"
-               class="bouton retour">
-                Annuler
-            </a>
-
-        </div>
-
-    </form>
-
+    </div>
 </div>
-
-</body>
-</html>
+@endsection

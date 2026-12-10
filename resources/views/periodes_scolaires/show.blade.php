@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails de la période - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Détails de la période - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -65,10 +65,9 @@
         .btn-primary { background: #2563eb; }
         .btn-secondary { background: #64748b; }
     </style>
-</head>
+@endpush
 
-<body>
-
+@section('content')
 <div class="container">
 
     <h1>Détails de la période scolaire</h1>
@@ -126,6 +125,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+@endsection

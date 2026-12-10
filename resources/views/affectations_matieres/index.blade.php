@@ -1,453 +1,284 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Affectation des matières - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-            color: #263238;
-        }
+@section('title')
+Affectation des matières - Institut JIKAZE
+@endsection
 
-        .conteneur {
-            max-width: 1100px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
+@section('content')
+<div class="container-fluid py-2">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Tableau de bord</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Affectation des matières</li>
+        </ol>
+    </nav>
 
-        h1, h2, h3 {
-            color: #17365d;
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        .sous-titre {
-            color: #666;
-            margin-bottom: 25px;
-        }
-
-        .champ {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            background: white;
-        }
-
-        .liste-matieres {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-            margin-top: 10px;
-        }
-
-        .matiere {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-weight: normal;
-        }
-
-        .matiere input {
-            width: 17px;
-            height: 17px;
-        }
-
-        .bouton {
-            display: inline-block;
-            padding: 12px 20px;
-            background: #17365d;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 15px;
-        }
-
-        .bouton:hover {
-            background: #254f80;
-        }
-
-        .retour {
-            margin-left: 10px;
-            color: #17365d;
-            text-decoration: none;
-        }
-
-        .succes {
-            background: #d1e7dd;
-            color: #0f5132;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-
-        .erreur {
-            color: #b02a37;
-            margin-bottom: 15px;
-        }
-
-        .note {
-            background: #eef4fb;
-            padding: 13px;
-            border-left: 4px solid #17365d;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .section-affectations {
-            margin-top: 40px;
-            border-top: 2px solid #e5e7eb;
-            padding-top: 25px;
-        }
-
-        .bloc-affectation {
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            padding: 18px;
-            margin-bottom: 18px;
-            background: #fff;
-        }
-
-        .bloc-affectation h3 {
-            margin-top: 0;
-        }
-
-        .liste-enregistree {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .element-enregistre {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            padding: 10px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .element-enregistre:last-child {
-            border-bottom: none;
-        }
-
-        .bouton-supprimer {
-            background: #b02a37;
-            color: white;
-            border: none;
-            padding: 7px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .bouton-supprimer:hover {
-            background: #842029;
-        }
-
-        .vide {
-            color: #777;
-            font-style: italic;
-        }
-
-        .sous-section {
-            margin-top: 30px;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-
-            .conteneur {
-                padding: 18px;
-            }
-
-            .element-enregistre {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="conteneur">
-
-    <h1>Affectation des matières</h1>
-
-    <p class="sous-titre">
-        INSTITUT JIKAZE – Kiwanja
-    </p>
-
-    @if(session('success'))
-        <div class="succes">
-            {{ session('success') }}
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small fw-bold text-primary mb-1">Pédagogie</p>
+            <h1 class="h2 mb-2">Affectation des matières</h1>
+            <p class="text-secondary mb-0">INSTITUT JIKAZE · Kiwanja</p>
         </div>
+        <a class="btn btn-outline-secondary" href="{{ route('matieres.index') }}">Retour aux matières</a>
+    </div>
+
+    @if (session('success'))
+        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
     @endif
 
-    @if($errors->any())
-        <div class="erreur">
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
-            <ul>
-                @foreach($errors->all() as $erreur)
+            <ul class="mb-0 mt-2">
+                @foreach ($errors->all() as $erreur)
                     <li>{{ $erreur }}</li>
                 @endforeach
             </ul>
         </div>
     @endif
 
-    <div class="note">
-        Sélectionnez un niveau pour affecter les matières communes à ce niveau,
-        ou une option pour affecter les matières spécifiques à cette option.
+    <div class="alert alert-info" role="note">
+        Sélectionnez un niveau pour affecter les matières communes à ce niveau, ou une option pour affecter les matières spécifiques à cette option.
         Les affectations déjà enregistrées seront conservées.
     </div>
 
-    {{-- FORMULAIRE D'AFFECTATION --}}
-    <h2>Nouvelle affectation</h2>
+    <section class="card border-0 shadow-sm mb-4" aria-labelledby="nouvelle-affectation">
+        <div class="card-header border-0 pt-4 px-4">
+            <h2 class="h5 mb-0" id="nouvelle-affectation">Nouvelle affectation</h2>
+        </div>
+        <div class="card-body p-4">
+            <form action="{{ route('affectations_matieres.store') }}" method="POST" class="row g-3">
+                @csrf
 
-    <form action="{{ route('affectations_matieres.store') }}" method="POST">
-        @csrf
+                <div class="col-12 col-lg-6">
+                    <label class="form-label fw-semibold" for="type_affectation">Type d'affectation <span class="text-danger">*</span></label>
+                    <select
+                        class="form-select @error('type_affectation') is-invalid @enderror"
+                        name="type_affectation"
+                        id="type_affectation"
+                        required
+                    >
+                        <option value="">-- Choisir le type --</option>
+                        <option value="niveau" {{ old('type_affectation') === 'niveau' ? 'selected' : '' }}>
+                            Matières communes à un niveau
+                        </option>
+                        <option value="option" {{ old('type_affectation') === 'option' ? 'selected' : '' }}>
+                            Matières spécifiques à une option
+                        </option>
+                    </select>
+                    @error('type_affectation')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
 
-        <div class="champ">
-            <label for="type_affectation">Type d'affectation *</label>
+                <div class="col-12 col-lg-6 d-none" id="champ-niveau">
+                    <label class="form-label fw-semibold" for="niveau_id">Degré / Niveau <span class="text-danger">*</span></label>
+                    <select
+                        class="form-select @error('niveau_id') is-invalid @enderror"
+                        name="niveau_id"
+                        id="niveau_id"
+                    >
+                        <option value="">-- Choisir le niveau --</option>
+                        @foreach ($niveaux as $niveau)
+                            <option value="{{ $niveau->id }}" {{ old('niveau_id') == $niveau->id ? 'selected' : '' }}>
+                                {{ $niveau->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('niveau_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
 
-            <select name="type_affectation" id="type_affectation" required>
-                <option value="">-- Choisir le type --</option>
+                <div class="col-12 col-lg-6 d-none" id="champ-option">
+                    <label class="form-label fw-semibold" for="option_id">Option <span class="text-danger">*</span></label>
+                    <select
+                        class="form-select @error('option_id') is-invalid @enderror"
+                        name="option_id"
+                        id="option_id"
+                    >
+                        <option value="">-- Choisir l'option --</option>
+                        @foreach ($options as $option)
+                            <option value="{{ $option->id }}" {{ old('option_id') == $option->id ? 'selected' : '' }}>
+                                {{ $option->nom }}
+                                @if ($option->section)
+                                    ({{ $option->section->nom }})
+                                @endif
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('option_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
 
-                <option value="niveau" {{ old('type_affectation') == 'niveau' ? 'selected' : '' }}>
-                    Matières communes à un niveau
-                </option>
+                <fieldset class="col-12">
+                    <legend class="form-label fw-semibold mb-1">Matières à affecter <span class="text-danger">*</span></legend>
+                    <p class="form-text mt-0">Vous pouvez sélectionner plusieurs matières.</p>
 
-                <option value="option" {{ old('type_affectation') == 'option' ? 'selected' : '' }}>
-                    Matières spécifiques à une option
-                </option>
-            </select>
+                    @if ($matieres->isEmpty())
+                        <div class="alert alert-warning mb-0" role="status">
+                            Aucune matière active n'est disponible pour une affectation.
+                        </div>
+                    @else
+                        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-2">
+                            @foreach ($matieres as $matiere)
+                                <div class="col">
+                                    <div class="card h-100">
+                                        <div class="card-body p-3">
+                                            <div class="form-check">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    name="matiere_ids[]"
+                                                    id="matiere-{{ $matiere->id }}"
+                                                    value="{{ $matiere->id }}"
+                                                    {{ in_array($matiere->id, old('matiere_ids', [])) ? 'checked' : '' }}
+                                                >
+                                                <label class="form-check-label d-block" for="matiere-{{ $matiere->id }}">
+                                                    <strong>{{ $matiere->code }}</strong>
+                                                    <span class="text-body-secondary">·</span>
+                                                    {{ $matiere->nom }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @error('matiere_ids')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                </fieldset>
+
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">Enregistrer les affectations</button>
+                    <a class="btn btn-outline-secondary" href="{{ route('matieres.index') }}">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="affectations-enregistrees">
+        <div class="mb-3">
+            <h2 class="h4 mb-1" id="affectations-enregistrees">Affectations déjà enregistrées</h2>
+            <p class="text-secondary mb-0">Les matières peuvent être affectées à un niveau ou à une option.</p>
         </div>
 
-        <div class="champ" id="champ-niveau" style="display:none;">
-            <label for="niveau_id">Degré / Niveau *</label>
-
-            <select name="niveau_id" id="niveau_id">
-                <option value="">-- Choisir le niveau --</option>
-
-                @foreach($niveaux as $niveau)
-                    <option value="{{ $niveau->id }}"
-                        {{ old('niveau_id') == $niveau->id ? 'selected' : '' }}>
-                        {{ $niveau->nom }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="champ" id="champ-option" style="display:none;">
-            <label for="option_id">Option *</label>
-
-            <select name="option_id" id="option_id">
-                <option value="">-- Choisir l'option --</option>
-
-                @foreach($options as $option)
-                    <option value="{{ $option->id }}"
-                        {{ old('option_id') == $option->id ? 'selected' : '' }}>
-                        {{ $option->nom }}
-                        @if($option->section)
-                            ({{ $option->section->nom }})
-                        @endif
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="champ">
-            <label>Choisir les matières à affecter *</label>
-
-            <div class="liste-matieres">
-                @foreach($matieres as $matiere)
-                    <label class="matiere">
-                        <input
-                            type="checkbox"
-                            name="matiere_ids[]"
-                            value="{{ $matiere->id }}"
-                            {{ in_array($matiere->id, old('matiere_ids', [])) ? 'checked' : '' }}
-                        >
-
-                        <span>
-                            <strong>{{ $matiere->code }}</strong>
-                            - {{ $matiere->nom }}
-                        </span>
-                    </label>
+        <section class="mb-4" aria-labelledby="matieres-par-niveau">
+            <h3 class="h5 mb-3" id="matieres-par-niveau">Matières communes par niveau</h3>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-3">
+                @foreach ($niveaux as $niveau)
+                    <div class="col">
+                        <article class="card h-100 shadow-sm">
+                            <div class="card-header border-0 pt-3 px-3">
+                                <h4 class="h6 mb-0">{{ $niveau->nom }}</h4>
+                            </div>
+                            <ul class="list-group list-group-flush">
+                                @forelse ($niveau->matieres as $matiere)
+                                    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <span class="flex-grow-1">
+                                            <strong class="font-monospace">{{ $matiere->code }}</strong>
+                                            <span class="text-body-secondary">·</span>
+                                            {{ $matiere->nom }}
+                                        </span>
+                                        <form
+                                            action="{{ route('affectations_matieres.destroy', [
+                                                'type' => 'niveau',
+                                                'parent' => $niveau->id,
+                                                'matiere' => $matiere->id
+                                            ]) }}"
+                                            method="POST"
+                                            class="m-0"
+                                            onsubmit="return confirm('Voulez-vous vraiment supprimer cette affectation ?');"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                                        </form>
+                                    </li>
+                                @empty
+                                    <li class="list-group-item text-secondary">Aucune matière affectée à ce niveau.</li>
+                                @endforelse
+                            </ul>
+                        </article>
+                    </div>
                 @endforeach
             </div>
-        </div>
+        </section>
 
-        <button type="submit" class="bouton">
-            Enregistrer les affectations
-        </button>
-
-        <a href="{{ route('matieres.index') }}" class="retour">
-            Retour aux matières
-        </a>
-    </form>
-
-    {{-- AFFICHAGE DES AFFECTATIONS EXISTANTES --}}
-    <div class="section-affectations">
-
-        <h2>Affectations déjà enregistrées</h2>
-
-        {{-- AFFECTATIONS PAR NIVEAU --}}
-        <div class="sous-section">
-            <h2>Matières communes par niveau</h2>
-
-            @foreach($niveaux as $niveau)
-                <div class="bloc-affectation">
-
-                    <h3>{{ $niveau->nom }}</h3>
-
-                    @if($niveau->matieres->isEmpty())
-                        <p class="vide">
-                            Aucune matière affectée à ce niveau.
-                        </p>
-                    @else
-                        <ul class="liste-enregistree">
-                            @foreach($niveau->matieres as $matiere)
-                                <li class="element-enregistre">
-
-                                    <span>
-                                        <strong>{{ $matiere->code }}</strong>
-                                        - {{ $matiere->nom }}
-                                    </span>
-
-                                    <form
-                                        action="{{ route('affectations_matieres.destroy', [
-                                            'type' => 'niveau',
-                                            'parent' => $niveau->id,
-                                            'matiere' => $matiere->id
-                                        ]) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Voulez-vous vraiment supprimer cette affectation ?');"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="bouton-supprimer">
-                                            Supprimer
-                                        </button>
-                                    </form>
-
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-
-                </div>
-            @endforeach
-        </div>
-
-        {{-- AFFECTATIONS PAR OPTION --}}
-        <div class="sous-section">
-            <h2>Matières spécifiques par option</h2>
-
-            @foreach($options as $option)
-                <div class="bloc-affectation">
-
-                    <h3>
-                        {{ $option->nom }}
-
-                        @if($option->section)
-                            <small>({{ $option->section->nom }})</small>
-                        @endif
-                    </h3>
-
-                    @if($option->matieres->isEmpty())
-                        <p class="vide">
-                            Aucune matière affectée à cette option.
-                        </p>
-                    @else
-                        <ul class="liste-enregistree">
-                            @foreach($option->matieres as $matiere)
-                                <li class="element-enregistre">
-
-                                    <span>
-                                        <strong>{{ $matiere->code }}</strong>
-                                        - {{ $matiere->nom }}
-                                    </span>
-
-                                    <form
-                                        action="{{ route('affectations_matieres.destroy', [
-                                            'type' => 'option',
-                                            'parent' => $option->id,
-                                            'matiere' => $matiere->id
-                                        ]) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Voulez-vous vraiment supprimer cette affectation ?');"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="bouton-supprimer">
-                                            Supprimer
-                                        </button>
-                                    </form>
-
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-
-                </div>
-            @endforeach
-        </div>
-
-    </div>
-
+        <section aria-labelledby="matieres-par-option">
+            <h3 class="h5 mb-3" id="matieres-par-option">Matières spécifiques par option</h3>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-3">
+                @foreach ($options as $option)
+                    <div class="col">
+                        <article class="card h-100 shadow-sm">
+                            <div class="card-header border-0 pt-3 px-3">
+                                <h4 class="h6 mb-0">
+                                    {{ $option->nom }}
+                                    @if ($option->section)
+                                        <span class="text-body-secondary fw-normal">({{ $option->section->nom }})</span>
+                                    @endif
+                                </h4>
+                            </div>
+                            <ul class="list-group list-group-flush">
+                                @forelse ($option->matieres as $matiere)
+                                    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <span class="flex-grow-1">
+                                            <strong class="font-monospace">{{ $matiere->code }}</strong>
+                                            <span class="text-body-secondary">·</span>
+                                            {{ $matiere->nom }}
+                                        </span>
+                                        <form
+                                            action="{{ route('affectations_matieres.destroy', [
+                                                'type' => 'option',
+                                                'parent' => $option->id,
+                                                'matiere' => $matiere->id
+                                            ]) }}"
+                                            method="POST"
+                                            class="m-0"
+                                            onsubmit="return confirm('Voulez-vous vraiment supprimer cette affectation ?');"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                                        </form>
+                                    </li>
+                                @empty
+                                    <li class="list-group-item text-secondary">Aucune matière affectée à cette option.</li>
+                                @endforelse
+                            </ul>
+                        </article>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    </section>
 </div>
 
 <script>
-    const typeAffectation = document.getElementById('type_affectation');
-    const champNiveau = document.getElementById('champ-niveau');
-    const champOption = document.getElementById('champ-option');
-    const niveauSelect = document.getElementById('niveau_id');
-    const optionSelect = document.getElementById('option_id');
+    (() => {
+        const typeAffectation = document.getElementById('type_affectation');
+        const champNiveau = document.getElementById('champ-niveau');
+        const champOption = document.getElementById('champ-option');
+        const niveauSelect = document.getElementById('niveau_id');
+        const optionSelect = document.getElementById('option_id');
 
-    function afficherChamps() {
-        const type = typeAffectation.value;
+        function afficherChamps() {
+            const type = typeAffectation.value;
+            const afficherNiveau = type === 'niveau';
+            const afficherOption = type === 'option';
 
-        champNiveau.style.display = type === 'niveau' ? 'block' : 'none';
-        champOption.style.display = type === 'option' ? 'block' : 'none';
+            champNiveau.classList.toggle('d-none', !afficherNiveau);
+            champOption.classList.toggle('d-none', !afficherOption);
+            niveauSelect.required = afficherNiveau;
+            optionSelect.required = afficherOption;
+        }
 
-        niveauSelect.required = type === 'niveau';
-        optionSelect.required = type === 'option';
-    }
-
-    typeAffectation.addEventListener('change', afficherChamps);
-
-    afficherChamps();
+        typeAffectation.addEventListener('change', afficherChamps);
+        afficherChamps();
+    })();
 </script>
-
-</body>
-</html>
+@endsection

@@ -56,3 +56,72 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Accueil public et administration
+
+L'accueil public présente l'Institut JIKAZE et reste accessible sans connexion. Les modules scolaires et financiers sont réservés aux utilisateurs authentifiés.
+La page utilise les composants Bootstrap (navigation, carrousel, cartes, grille et pied de page) ainsi que trois photos locales stockées dans `public/images/`.
+
+- Accueil public : `http://127.0.0.1:8000/`
+- Connexion : `http://127.0.0.1:8000/connexion`
+- Tableau de bord : `http://127.0.0.1:8000/administration`
+- Cahier de côtes : `http://127.0.0.1:8000/cahiers-cotes`
+
+Le compte initial de démonstration est `admin` / `admin`. Son mot de passe est stocké avec le hachage Laravel et sa création est idempotente. Ces identifiants doivent être remplacés avant toute mise en production.
+Configurez `ADMIN_INITIAL_USERNAME`, `ADMIN_INITIAL_EMAIL` et `ADMIN_INITIAL_PASSWORD` dans `.env` avant le premier seeding : le seeder ne réinitialise pas un compte déjà créé.
+
+La migration d'authentification ajoute uniquement `users.username`, nullable et unique. Elle ne modifie aucun compte existant. Après sauvegarde et vérification de la base, appliquez uniquement cette migration, puis créez le compte initial :
+
+```sh
+php artisan migrate --path=database/migrations/2026_12_10_084802_add_username_to_users_table.php --no-interaction
+php artisan db:seed --class=AdminUserSeeder --no-interaction
+```
+
+La connexion est limitée à six tentatives par minute. La déconnexion invalide la session.
+
+## Cahier de côtes
+
+Le cahier de côtes réutilise les années, classes, inscriptions, matières, périodes, évaluations et notes déjà enregistrées. Son accès est protégé par la connexion.
+
+- Connexion : `http://127.0.0.1:8000/connexion`
+- Liste et sélection : `http://127.0.0.1:8000/cahiers-cotes`
+- Impression : ouvrir un cahier puis choisir **Imprimer (A4 paysage)**.
+- Excel : ouvrir un cahier puis choisir **Exporter en Excel**.
+
+Le mode de conversion se configure dans la fiche de chaque matière. Par défaut, les matières existantes ne sont pas converties sur 10. Les évaluations de type `Examen` sont regroupées par semestre selon la période qui leur est associée. Les coefficients ne sont pas intégrés aux totaux.
+
+La migration additive qui ajoute ce paramètre n'a pas été exécutée automatiquement. Après sauvegarde et vérification de la base, l'administrateur peut l'appliquer seule avec :
+
+```sh
+php artisan migrate --path=database/migrations/2026_12_09_183836_add_conversion_sur_dix_to_matieres_table.php
+```
+
+Cette migration ajoute une colonne à `matieres`; elle ne supprime ni ne met à jour les autres données scolaires.
+
+Évitez de relancer toutes les migrations sans les avoir vérifiées : la migration existante `2026_12_09_075745_modifier_tarifs_frais_scolaires_par_niveau.php` contient une suppression de tarifs et présente aussi une incompatibilité SQLite. La commande ciblée ci-dessus évite de relancer cette migration historique.
+
+## Dépendances Composer
+
+Le fichier [`requirements/composer.json`](requirements/composer.json) contient les dépendances PHP directes nécessaires à l'application. Il utilise le dossier `vendor/` de la racine du projet.
+
+Pour installer ou restaurer ces dépendances :
+
+```sh
+composer install --working-dir=requirements --no-interaction
+```
+
+Le fichier principal [`composer.json`](composer.json) reste la source officielle de l'application. Le manifeste dédié sert uniquement à documenter et restaurer les exigences Composer.
+
+## Utilisation locale du tableau de bord
+
+Le tableau de bord charge Bootstrap 5.3.9 depuis les fichiers versionnés dans `public/vendor/bootstrap/` (CSS, JavaScript avec Popper, cartes source et licence). Il n'a pas besoin d'accéder à un CDN et n'exige pas Node.js/npm pour afficher cette page.
+
+Le bouton **Thème sombre / Thème clair** du tableau de bord suit le thème de l'appareil au premier accès, puis mémorise le choix dans le navigateur.
+
+Pour lancer l'application avec le serveur Laravel :
+
+1. Démarrez MySQL depuis XAMPP et vérifiez que les paramètres de connexion existants dans `.env` correspondent à votre base locale.
+2. À la racine du projet, lancez `php artisan serve --host=127.0.0.1 --port=8000`.
+3. Ouvrez `http://127.0.0.1:8000`.
+
+Si l'application utilise Apache/XAMPP au lieu du serveur Laravel, le document root doit pointer vers le dossier `public/`. Ne lancez pas `migrate:fresh`, `db:wipe` ni toutes les migrations sans avoir vérifié chacune d'elles.

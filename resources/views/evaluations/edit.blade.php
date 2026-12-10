@@ -1,73 +1,23 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier une évaluation - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
+@section('title')
+Modifier une évaluation - Institut JIKAZE
+@endsection
 
-        .container {
-            max-width: 750px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 8px;
-        }
-
-        h1 { color: #243b53; }
-
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 10px;
-            margin-top: 6px;
-            box-sizing: border-box;
-        }
-
-        button, a {
-            display: inline-block;
-            padding: 11px 16px;
-            margin-top: 20px;
-            border: none;
-            border-radius: 5px;
-            text-decoration: none;
-            color: white;
-            background: #2874a6;
-            cursor: pointer;
-        }
-
-        a { background: #626567; }
-
-        .erreurs {
-            background: #fce4e4;
-            color: #922b21;
-            padding: 12px;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
-
-<div class="container">
-
-    <h1>Modifier une évaluation</h1>
+@section('content')
+<div class="container-fluid py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small fw-bold text-primary mb-1">Pédagogie</p>
+            <h1 class="h2 mb-0">Modifier une évaluation</h1>
+        </div>
+        <a class="btn btn-outline-secondary" href="{{ route('evaluations.index') }}">Retour à la liste</a>
+    </div>
 
     @if ($errors->any())
-        <div class="erreurs">
+        <div class="alert alert-danger" role="alert">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
-            <ul>
+            <ul class="mb-0 mt-2">
                 @foreach ($errors->all() as $erreur)
                     <li>{{ $erreur }}</li>
                 @endforeach
@@ -75,78 +25,129 @@
         </div>
     @endif
 
-    <form action="{{ route('evaluations.update', $evaluation) }}" method="POST">
-        @csrf
-        @method('PUT')
+    <div class="row">
+        <div class="col-12 col-xl-9">
+            <section class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form action="{{ route('evaluations.update', $evaluation) }}" method="POST">
+                        @csrf
+                        @method('PUT')
 
-        <label for="periode_scolaire_id">Période scolaire</label>
-        <select name="periode_scolaire_id" id="periode_scolaire_id" required>
-            <option value="">Sélectionner une période</option>
-            @foreach ($periodes as $periode)
-                <option
-                    value="{{ $periode->id }}"
-                    data-debut="{{ $periode->date_debut->format('Y-m-d') }}"
-                    data-fin="{{ $periode->date_fin->format('Y-m-d') }}"
-                    {{ old('periode_scolaire_id', $evaluation->periode_scolaire_id) == $periode->id ? 'selected' : '' }}
-                >
-                    {{ $periode->nom }} - {{ $periode->anneeScolaire->nom }}
-                </option>
-            @endforeach
-        </select>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="periode_scolaire_id">Période scolaire</label>
+                                <select class="form-select" name="periode_scolaire_id" id="periode_scolaire_id" required>
+                                    <option value="">Sélectionner une période</option>
+                                    @foreach ($periodes as $periode)
+                                        <option
+                                            value="{{ $periode->id }}"
+                                            data-debut="{{ $periode->date_debut->format('Y-m-d') }}"
+                                            data-fin="{{ $periode->date_fin->format('Y-m-d') }}"
+                                            {{ old('periode_scolaire_id', $evaluation->periode_scolaire_id) == $periode->id ? 'selected' : '' }}
+                                        >
+                                            {{ $periode->nom }} - {{ $periode->anneeScolaire->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-        <label for="classe_id">Classe</label>
-        <select name="classe_id" id="classe_id" required>
-            <option value="">Sélectionner une classe</option>
-            @foreach ($classes as $classe)
-                <option value="{{ $classe->id }}"
-                    {{ old('classe_id', $evaluation->classe_id) == $classe->id ? 'selected' : '' }}>
-                    {{ $classe->nom }}
-                </option>
-            @endforeach
-        </select>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="classe_id">Classe</label>
+                                <select class="form-select" name="classe_id" id="classe_id" required>
+                                    <option value="">Sélectionner une classe</option>
+                                    @foreach ($classes as $classe)
+                                        <option value="{{ $classe->id }}" {{ old('classe_id', $evaluation->classe_id) == $classe->id ? 'selected' : '' }}>
+                                            {{ $classe->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-        <label for="matiere_id">Matière</label>
-        <select name="matiere_id" id="matiere_id" required>
-            <option value="">Sélectionner une matière</option>
-            @foreach ($matieres as $matiere)
-                <option value="{{ $matiere->id }}"
-                    {{ old('matiere_id', $evaluation->matiere_id) == $matiere->id ? 'selected' : '' }}>
-                    {{ $matiere->nom }}
-                </option>
-            @endforeach
-        </select>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="matiere_id">Matière</label>
+                                <select class="form-select" name="matiere_id" id="matiere_id" required>
+                                    <option value="">Sélectionner une matière</option>
+                                    @foreach ($matieres as $matiere)
+                                        <option value="{{ $matiere->id }}" {{ old('matiere_id', $evaluation->matiere_id) == $matiere->id ? 'selected' : '' }}>
+                                            {{ $matiere->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-        <label for="titre">Titre de l'évaluation</label>
-        <input type="text" name="titre" id="titre"
-            value="{{ old('titre', $evaluation->titre) }}" required>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="titre">Titre de l'évaluation</label>
+                                <input
+                                    class="form-control"
+                                    type="text"
+                                    name="titre"
+                                    id="titre"
+                                    value="{{ old('titre', $evaluation->titre) }}"
+                                    required
+                                >
+                            </div>
 
-        <label for="type">Type d'évaluation</label>
-        <select name="type" id="type" required>
-            @foreach (['Interrogation', 'Devoir', 'Examen', 'Autre'] as $type)
-                <option value="{{ $type }}"
-                    {{ old('type', $evaluation->type) == $type ? 'selected' : '' }}>
-                    {{ $type }}
-                </option>
-            @endforeach
-        </select>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="type">Type d'évaluation</label>
+                                <select class="form-select" name="type" id="type" required>
+                                    @foreach (['Interrogation', 'Devoir', 'Examen', 'Autre'] as $type)
+                                        <option value="{{ $type }}" {{ old('type', $evaluation->type) == $type ? 'selected' : '' }}>
+                                            {{ $type }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-        <label for="date_evaluation">Date de l'évaluation</label>
-        <input type="date" name="date_evaluation" id="date_evaluation"
-            value="{{ old('date_evaluation', $evaluation->date_evaluation->format('Y-m-d')) }}"
-            required>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="date_evaluation">Date de l'évaluation</label>
+                                <input
+                                    class="form-control"
+                                    type="date"
+                                    name="date_evaluation"
+                                    id="date_evaluation"
+                                    value="{{ old('date_evaluation', $evaluation->date_evaluation->format('Y-m-d')) }}"
+                                    required
+                                >
+                            </div>
 
-        <label for="bareme">Barème (points)</label>
-        <input type="number" name="bareme" id="bareme" min="0.01"
-            step="0.01" value="{{ old('bareme', $evaluation->bareme) }}" required>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="bareme">Barème (points)</label>
+                                <input
+                                    class="form-control"
+                                    type="number"
+                                    name="bareme"
+                                    id="bareme"
+                                    min="0.01"
+                                    step="0.01"
+                                    value="{{ old('bareme', $evaluation->bareme) }}"
+                                    required
+                                >
+                            </div>
 
-        <label for="coefficient">Coefficient</label>
-        <input type="number" name="coefficient" id="coefficient" min="0.01"
-            step="0.01" value="{{ old('coefficient', $evaluation->coefficient) }}" required>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="coefficient">Coefficient</label>
+                                <input
+                                    class="form-control"
+                                    type="number"
+                                    name="coefficient"
+                                    id="coefficient"
+                                    min="0.01"
+                                    step="0.01"
+                                    value="{{ old('coefficient', $evaluation->coefficient) }}"
+                                    required
+                                >
+                            </div>
+                        </div>
 
-        <button type="submit">Enregistrer les modifications</button>
-        <a href="{{ route('evaluations.index') }}">Annuler</a>
-    </form>
-
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                            <a href="{{ route('evaluations.index') }}" class="btn btn-outline-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -165,6 +166,4 @@
     periodeSelect.addEventListener('change', actualiserLimitesDate);
     actualiserLimitesDate();
 </script>
-
-</body>
-</html>
+@endsection

@@ -1,12 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@extends('layouts.app')
 
-    <title>État financier individuel - Institut JIKAZE</title>
+@section('title')
+État financier individuel - Institut JIKAZE
+@endsection
 
-    <style>
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f1f5f9;
@@ -280,10 +279,9 @@
             }
         }
     </style>
-</head>
+@endpush
 
-<body>
-
+@section('content')
 @php
     // Calculer les montants cumulés, toutes devises séparées dans le résumé.
     $totalAttendu = collect($totaux)->sum('attendu');
@@ -538,6 +536,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+@endsection

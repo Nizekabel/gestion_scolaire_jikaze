@@ -2,11 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Inscription;
-use App\Models\Eleve;
-use App\Models\Classe;
 use App\Models\AnneeScolaire;
+use App\Models\Classe;
+use App\Models\Eleve;
+use App\Models\Inscription;
+use App\Models\Niveau;
+use App\Models\User;
+use App\Notifications\RoleNotification;
+use App\Services\JournalActiviteService;
+use App\Services\StudentAccountService;
+use App\UserRole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class InscriptionController extends Controller
 {
@@ -35,7 +43,7 @@ class InscriptionController extends Controller
             'eleve',
             'classe.niveau',
             'classe.option',
-            'anneeScolaire'
+            'anneeScolaire',
         ]);
 
         // Filtrer par matricule ou nom de l'élève
@@ -108,8 +116,6 @@ class InscriptionController extends Controller
         ));
     }
 
-    
-    
     // Afficher le formulaire d'inscription
     public function create()
     {
@@ -145,24 +151,24 @@ class InscriptionController extends Controller
                     })
                     ->first();
 
-                if (!$derniereInscription || !$derniereInscription->classe) {
+                if (! $derniereInscription || ! $derniereInscription->classe) {
                     continue;
                 }
 
                 $ancienneClasse = $derniereInscription->classe;
                 $ancienNiveau = $ancienneClasse->niveau;
 
-                if (!$ancienNiveau) {
+                if (! $ancienNiveau) {
                     continue;
                 }
 
                 // Chercher le niveau suivant
-                $niveauSuivant = \App\Models\Niveau::where(
+                $niveauSuivant = Niveau::where(
                     'ordre',
                     $ancienNiveau->ordre + 1
                 )->first();
 
-                if (!$niveauSuivant) {
+                if (! $niveauSuivant) {
                     continue;
                 }
 
@@ -200,7 +206,7 @@ class InscriptionController extends Controller
         // Vérifier qu'une année scolaire est active
         $annee = AnneeScolaire::where('statut', true)->first();
 
-        if (!$annee) {
+        if (! $annee) {
             return redirect()
                 ->route('inscriptions.create')
                 ->with('error', 'Aucune année scolaire active. Impossible de procéder à l’inscription.');
@@ -236,7 +242,7 @@ class InscriptionController extends Controller
             ->where('statut', true)
             ->first();
 
-        if (!$eleve) {
+        if (! $eleve) {
             return back()
                 ->withInput()
                 ->with('error', 'L’élève sélectionné est inactif ou introuvable.');
@@ -258,20 +264,47 @@ class InscriptionController extends Controller
             ->where('statut', true)
             ->first();
 
-        if (!$classe) {
+        if (! $classe) {
             return back()
                 ->withInput()
                 ->with('error', 'La classe sélectionnée est inactive ou introuvable.');
         }
 
         // Enregistrer l'inscription
-        Inscription::create([
-            'eleve_id' => $donnees['eleve_id'],
-            'classe_id' => $donnees['classe_id'],
-            'annee_scolaire_id' => $annee->id,
-            'date_inscription' => $donnees['date_inscription'],
-            'statut' => 'active',
-        ]);
+        $inscription = DB::transaction(function () use ($donnees, $annee, $eleve): Inscription {
+            $inscription = Inscription::create([
+                'eleve_id' => $donnees['eleve_id'],
+                'classe_id' => $donnees['classe_id'],
+                'annee_scolaire_id' => $annee->id,
+                'date_inscription' => $donnees['date_inscription'],
+                'statut' => 'active',
+            ]);
+
+            app(StudentAccountService::class)->ensureFor($eleve);
+
+            return $inscription;
+        });
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'création inscription',
+            'Inscriptions',
+            'Création d’une inscription scolaire.',
+            ['inscription_id' => $inscription->id, 'eleve_id' => $inscription->eleve_id]
+        );
+
+        Notification::send(
+            User::query()
+                ->where('role', UserRole::Secretary->value)
+                ->where('is_active', true)
+                ->get(),
+            new RoleNotification(
+                'Nouvelle inscription',
+                "Une inscription a été enregistrée pour {$eleve->nom} {$eleve->prenom}.",
+                'success',
+                route('inscriptions.show', $inscription)
+            )
+        );
 
         return redirect()
             ->route('inscriptions.index')
@@ -285,7 +318,7 @@ class InscriptionController extends Controller
             'eleve',
             'classe.niveau',
             'classe.option',
-            'anneeScolaire'
+            'anneeScolaire',
         ]);
 
         return view('inscriptions.show', compact('inscription'));
@@ -348,7 +381,7 @@ class InscriptionController extends Controller
             ->where('statut', true)
             ->first();
 
-        if (!$classe) {
+        if (! $classe) {
             return back()
                 ->withInput()
                 ->with('error', 'La classe sélectionnée est inactive ou introuvable.');
@@ -359,6 +392,14 @@ class InscriptionController extends Controller
             'classe_id' => $donnees['classe_id'],
             'date_inscription' => $donnees['date_inscription'],
         ]);
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'modification inscription',
+            'Inscriptions',
+            'Modification d’une inscription scolaire.',
+            ['inscription_id' => $inscription->id, 'eleve_id' => $inscription->eleve_id]
+        );
 
         return redirect()
             ->route('inscriptions.show', $inscription->id)
@@ -377,6 +418,14 @@ class InscriptionController extends Controller
         $inscription->update([
             'statut' => 'annulee',
         ]);
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'annulation inscription',
+            'Inscriptions',
+            'Annulation d’une inscription scolaire.',
+            ['inscription_id' => $inscription->id, 'eleve_id' => $inscription->eleve_id]
+        );
 
         return redirect()
             ->route('inscriptions.index')

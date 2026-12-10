@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Eleve;
 use App\Models\Classe;
+use App\Models\Eleve;
 use App\Models\Option;
+use App\Services\JournalActiviteService;
+use App\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -92,6 +94,10 @@ class EleveController extends Controller
         $optionId = $request->input('option_id');
 
         $eleves = Eleve::with('classe.niveau', 'classe.option')
+            ->when($request->user()->hasRole(UserRole::Teacher), function ($query) use ($request): void {
+                $query->whereHas('classe.affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id));
+            })
             ->when($recherche, function ($query, $recherche) {
                 $query->where(function ($sousQuery) use ($recherche) {
                     $sousQuery->where('matricule', 'like', "%{$recherche}%")
@@ -116,6 +122,10 @@ class EleveController extends Controller
             ->withQueryString();
 
         $classes = Classe::with('niveau', 'option')
+            ->when($request->user()->hasRole(UserRole::Teacher), function ($query) use ($request): void {
+                $query->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id));
+            })
             ->orderBy('niveau_id')
             ->orderBy('nom')
             ->get();
@@ -160,7 +170,15 @@ class EleveController extends Controller
             $this->messagesValidation()
         );
 
-        Eleve::create($donnees);
+        $eleve = Eleve::create($donnees);
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'création élève',
+            'Élèves',
+            'Création du dossier élève.',
+            ['eleve_id' => $eleve->id, 'matricule' => $eleve->matricule]
+        );
 
         return redirect()
             ->route('eleves.index')
@@ -172,6 +190,13 @@ class EleveController extends Controller
      */
     public function show(Eleve $eleve)
     {
+        abort_unless(
+            ! request()->user()->hasRole(UserRole::Teacher)
+                || $eleve->classe()->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', request()->user()->id))->exists(),
+            404
+        );
+
         $eleve->load('classe.niveau', 'classe.option');
 
         return view('eleves.show', compact('eleve'));
@@ -203,6 +228,14 @@ class EleveController extends Controller
 
         $eleve->update($donnees);
 
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'modification élève',
+            'Élèves',
+            'Modification du dossier élève.',
+            ['eleve_id' => $eleve->id, 'matricule' => $eleve->matricule]
+        );
+
         return redirect()
             ->route('eleves.show', $eleve->id)
             ->with('success', 'Les informations de l’élève ont été modifiées avec succès.');
@@ -216,6 +249,14 @@ class EleveController extends Controller
         $eleve->update([
             'statut' => false,
         ]);
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'désactivation élève',
+            'Élèves',
+            'Désactivation du dossier élève.',
+            ['eleve_id' => $eleve->id, 'matricule' => $eleve->matricule]
+        );
 
         return redirect()
             ->route('eleves.index')

@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tarifs des frais scolaires - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Tarifs des frais scolaires - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Liste des tarifs des frais scolaires</h2>
 
@@ -110,6 +108,4 @@
         <p>Aucun tarif scolaire enregistré.</p>
 
     @endif
-
-</body>
-</html>
+@endsection

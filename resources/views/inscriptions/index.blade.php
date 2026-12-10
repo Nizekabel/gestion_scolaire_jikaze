@@ -1,16 +1,14 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscriptions - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Inscriptions - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Gestion des inscriptions annuelles</h2>
 
-    <a href="{{ route('inscriptions.create') }}">
+    <a class="btn btn-primary mb-3" href="{{ route('inscriptions.create') }}">
         Nouvelle inscription
     </a>
 
@@ -20,18 +18,19 @@
 
     {{-- Afficher les erreurs de validation --}}
     @if($errors->any())
-        <div style="color: red;">
+        <div class="alert alert-danger" role="alert">
             @foreach($errors->all() as $erreur)
                 <p>{{ $erreur }}</p>
             @endforeach
         </div>
     @endif
 
-    <form action="{{ route('inscriptions.index') }}" method="GET">
+    <form action="{{ route('inscriptions.index') }}" method="GET" class="card card-body shadow-sm mb-4">
 
         <p>
             <label for="recherche">Rechercher un élève :</label><br>
             <input
+                class="form-control"
                 type="text"
                 id="recherche"
                 name="recherche"
@@ -42,7 +41,7 @@
 
         <p>
             <label for="annee_scolaire_id">Année scolaire :</label><br>
-            <select name="annee_scolaire_id" id="annee_scolaire_id">
+            <select class="form-select" name="annee_scolaire_id" id="annee_scolaire_id">
                 <option value="">Toutes les années</option>
 
                 @foreach($annees as $annee)
@@ -58,7 +57,7 @@
 
         <p>
             <label for="classe_id">Classe :</label><br>
-            <select name="classe_id" id="classe_id">
+            <select class="form-select" name="classe_id" id="classe_id">
                 <option value="">Toutes les classes</option>
 
                 @foreach($classes as $classe)
@@ -80,7 +79,7 @@
 
         <p>
             <label for="statut">Statut :</label><br>
-            <select name="statut" id="statut">
+            <select class="form-select" name="statut" id="statut">
                 <option value="">Tous les statuts</option>
 
                 <option
@@ -102,6 +101,7 @@
         <p>
             <label for="date_debut">Date d'inscription à partir du :</label><br>
             <input
+                class="form-control"
                 type="date"
                 id="date_debut"
                 name="date_debut"
@@ -112,6 +112,7 @@
         <p>
             <label for="date_fin">Date d'inscription jusqu'au :</label><br>
             <input
+                class="form-control"
                 type="date"
                 id="date_fin"
                 name="date_fin"
@@ -119,11 +120,11 @@
             >
         </p>
 
-        <button type="submit">
+        <button class="btn btn-primary" type="submit">
             Appliquer les filtres
         </button>
 
-        <a href="{{ route('inscriptions.index') }}">
+        <a class="btn btn-outline-secondary" href="{{ route('inscriptions.index') }}">
             Réinitialiser
         </a>
 
@@ -132,20 +133,22 @@
     <hr>
 
     @if(session('success'))
-        <p style="color: green;">
+        <div class="alert alert-success" role="status">
             {{ session('success') }}
-        </p>
+        </div>
     @endif
 
     @if(session('error'))
-        <p style="color: red;">
+        <div class="alert alert-danger" role="alert">
             {{ session('error') }}
-        </p>
+        </div>
     @endif
 
     <h3>Liste des inscriptions</h3>
 
-    <table border="1" cellpadding="10" cellspacing="0">
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
         <thead>
             <tr>
                 <th>N°</th>
@@ -190,25 +193,25 @@
 
                     <td>
                         @if($inscription->statut === 'active')
-                            <strong style="color: green;">
+                            <span class="badge text-bg-success">
                                 Active
-                            </strong>
+                            </span>
                         @else
-                            <strong style="color: red;">
+                            <span class="badge text-bg-danger">
                                 Annulée
-                            </strong>
+                            </span>
                         @endif
                     </td>
 
                     <td>
-                        <a href="{{ route('inscriptions.show', $inscription->id) }}">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ route('inscriptions.show', $inscription->id) }}">
                             Voir
                         </a>
 
                         @if($inscription->statut === 'active')
                             |
 
-                            <a href="{{ route('inscriptions.edit', $inscription->id) }}">
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ route('inscriptions.edit', $inscription->id) }}">
                                 Modifier
                             </a>
 
@@ -217,13 +220,13 @@
                             <form
                                 action="{{ route('inscriptions.destroy', $inscription->id) }}"
                                 method="POST"
-                                style="display: inline;"
+                                class="d-inline"
                                 onsubmit="return confirm('Voulez-vous vraiment annuler cette inscription ?');"
                             >
                                 @csrf
                                 @method('DELETE')
 
-                                <button type="submit">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">
                                     Annuler
                                 </button>
                             </form>
@@ -240,10 +243,10 @@
             @endforelse
         </tbody>
     </table>
+        </div>
+    </div>
 
     <br>
 
     {{ $inscriptions->links() }}
-
-</body>
-</html>
+@endsection

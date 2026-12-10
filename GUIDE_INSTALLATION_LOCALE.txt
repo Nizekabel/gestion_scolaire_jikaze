@@ -1,0 +1,219 @@
+GUIDE D'INSTALLATION LOCALE
+Institut JIKAZE - Gestion scolaire
+
+Ce guide explique comment installer l'application sur une autre machine
+sans utiliser Internet pendant l'exploitation.
+
+
+1. PREREQUIS SUR LA NOUVELLE MACHINE
+
+Installer ou vérifier :
+
+- PHP 8.3 ou une version supérieure.
+- XAMPP avec Apache et MySQL/MariaDB.
+- Les extensions PHP suivantes :
+  - PDO
+  - pdo_mysql
+  - mysqli
+  - mbstring
+  - openssl
+  - fileinfo
+  - gd
+  - zip
+  - xml
+
+Pour vérifier les extensions PHP, ouvrir un terminal dans le dossier du
+projet et executer :
+
+php -m
+
+La liste doit contenir PDO, pdo_mysql et mysqli.
+
+
+2. COPIER L'APPLICATION
+
+Copier tout le dossier du projet depuis l'ancienne machine vers la nouvelle,
+par exemple :
+
+C:\xampp\htdocs\gestion_scolaire_jikaze
+
+La copie doit inclure notamment :
+
+- app/
+- bootstrap/
+- config/
+- database/
+- public/
+- resources/
+- routes/
+- storage/
+- vendor/
+- artisan
+- composer.json
+- composer.lock
+- requirements/
+
+Le dossier vendor/ est indispensable si l'installation doit fonctionner
+sans Internet. Ne pas supprimer ce dossier après la copie.
+
+
+3. COPIER LA BASE DE DONNEES MYSQL
+
+Sur l'ancienne machine, ouvrir un terminal et executer :
+
+mysqldump -u root -p gestion_scolaire_jikaze > sauvegarde_jikaze.sql
+
+Si MySQL n'a pas de mot de passe, executer :
+
+mysqldump -u root gestion_scolaire_jikaze > sauvegarde_jikaze.sql
+
+Copier ensuite sauvegarde_jikaze.sql avec le projet.
+
+Sur la nouvelle machine, ouvrir phpMyAdmin ou utiliser le terminal :
+
+mysql -u root -p -e "CREATE DATABASE gestion_scolaire_jikaze CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p gestion_scolaire_jikaze < sauvegarde_jikaze.sql
+
+Si MySQL n'a pas de mot de passe, supprimer "-p" des commandes.
+
+Ne pas executer migrate:fresh, db:wipe ou les seeders apres l'importation,
+sauf si l'on souhaite volontairement supprimer toutes les donnees.
+
+
+4. CREER LE FICHIER .env
+
+Dans la racine du projet, copier le fichier .env.example sous le nom .env.
+
+Configurer au minimum :
+
+APP_NAME="Institut JIKAZE"
+APP_ENV=local
+APP_DEBUG=false
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=gestion_scolaire_jikaze
+DB_USERNAME=root
+DB_PASSWORD=
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+FILESYSTEM_DISK=local
+MAIL_MAILER=log
+
+Remplacer DB_USERNAME et DB_PASSWORD par les informations reelles de la
+nouvelle machine. Ne jamais partager le fichier .env.
+
+
+5. GENERER LA CLE DE L'APPLICATION
+
+Dans le dossier du projet, executer :
+
+php artisan key:generate --no-interaction
+
+Cette commande ajoute APP_KEY dans le fichier .env. La cle doit rester
+confidentielle.
+
+
+6. VERIFIER LES DOSSIERS ACCESSIBLES EN ECRITURE
+
+Les dossiers suivants doivent accepter l'ecriture par Apache/PHP :
+
+- storage/
+- bootstrap/cache/
+- database/
+
+Sous Windows/XAMPP, verifier que les utilisateurs autorises peuvent modifier
+les fichiers et dossiers. La base MySQL n'a pas besoin d'etre dans le dossier
+du projet.
+
+
+7. LANCER L'APPLICATION
+
+Option A - Serveur Laravel :
+
+Dans la racine du projet, executer :
+
+php artisan serve --host=127.0.0.1 --port=8000
+
+Puis ouvrir :
+
+http://127.0.0.1:8000
+
+Option B - Apache/XAMPP :
+
+- Placer le projet dans C:\xampp\htdocs\gestion_scolaire_jikaze.
+- Configurer le document root sur le dossier public/ du projet.
+- Demarrer Apache et MySQL depuis le panneau XAMPP.
+- Ouvrir http://127.0.0.1/gestion_scolaire_jikaze/public/.
+
+
+8. VERIFIER L'INSTALLATION
+
+Executer les commandes suivantes :
+
+php artisan about
+php artisan migrate:status --no-interaction
+php artisan route:list --except-vendor
+
+Verifier que :
+
+- La connexion est bien "mysql".
+- Les migrations affichees sont appliquees.
+- Les 104 routes sont chargees.
+- La page d'accueil s'affiche.
+- La page de connexion s'affiche.
+- Les feuilles CSS, JavaScript et images se chargent.
+
+
+9. SI LES DEPENDANCES COMPOSER MANQUENT
+
+Si le dossier vendor/ n'a pas ete copie, une connexion Internet sera
+necessaire sur la nouvelle machine pour executer :
+
+composer install --no-interaction
+
+Pour installer depuis le manifeste dedie :
+
+composer install --working-dir=requirements --no-interaction
+
+Ne pas utiliser composer update sur une installation normale. Le fichier
+composer.lock garantit les versions utilisees.
+
+
+10. DEPANNAGE
+
+Erreur "could not find driver" :
+- Activer pdo_mysql dans php.ini.
+- Redemarrer Apache.
+
+Erreur "Access denied for user" :
+- Verifier DB_USERNAME, DB_PASSWORD et les droits MySQL.
+
+Erreur "Unknown database" :
+- Creer la base gestion_scolaire_jikaze puis importer le fichier SQL.
+
+Erreur "No application encryption key" :
+- Executer php artisan key:generate --no-interaction.
+
+Erreur 500 ou page blanche :
+- Mettre APP_DEBUG=true temporairement pour lire l'erreur.
+- Revenir ensuite a APP_DEBUG=false.
+- Lire storage/logs/laravel.log.
+
+Erreur de fichiers CSS ou JavaScript :
+- Verifier que public/vendor/, public/css/, public/js/ et public/images/
+  ont ete copies.
+- Ne pas utiliser de CDN pour cette application.
+
+
+11. SAUVEGARDE
+
+Avant toute modification importante, exporter la base :
+
+mysqldump -u root -p gestion_scolaire_jikaze > sauvegarde_jikaze_AAAA-MM-JJ.sql
+
+Conserver aussi une copie du fichier .env sans le partager.

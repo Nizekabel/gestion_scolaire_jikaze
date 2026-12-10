@@ -1,21 +1,19 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ajouter un tarif - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Ajouter un tarif - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Ajouter un tarif de frais scolaire</h2>
 
-    <a href="{{ route('tarifs_frais_scolaires.index') }}">
+    <a class="btn btn-outline-secondary mb-3" href="{{ route('tarifs_frais_scolaires.index') }}">
         Retour à la liste des tarifs
     </a>
 
     @if($errors->any())
-        <div style="color: red;">
+        <div class="alert alert-danger" role="alert">
             <ul>
                 @foreach($errors->all() as $erreur)
                     <li>{{ $erreur }}</li>
@@ -24,14 +22,14 @@
         </div>
     @endif
 
-    <form action="{{ route('tarifs_frais_scolaires.store') }}" method="POST">
+    <form action="{{ route('tarifs_frais_scolaires.store') }}" method="POST" class="card card-body shadow-sm">
 
         @csrf
 
         <div>
-            <label>Type de frais scolaire :</label><br>
+            <label class="form-label">Type de frais scolaire :</label>
 
-            <select name="type_frais_scolaire_id" required>
+            <select class="form-select" name="type_frais_scolaire_id" required>
                 <option value="">-- Choisir un type de frais --</option>
 
                 @foreach($typesFrais as $type)
@@ -46,9 +44,9 @@
         <br>
 
         <div>
-            <label>Degré / Niveau :</label><br>
+            <label class="form-label">Degré / Niveau :</label>
 
-            <select name="niveau_id" required>
+            <select class="form-select" name="niveau_id" required>
                 <option value="">-- Choisir un degré / niveau --</option>
 
                 @foreach($niveaux as $niveau)
@@ -63,9 +61,9 @@
         <br>
 
         <div>
-            <label>Année scolaire :</label><br>
+            <label class="form-label">Année scolaire :</label>
 
-            <select name="annee_scolaire_id" required>
+            <select class="form-select" name="annee_scolaire_id" required>
                 <option value="">-- Choisir une année scolaire --</option>
 
                 @foreach($anneesScolaires as $annee)
@@ -80,8 +78,9 @@
         <br>
 
         <div>
-            <label>Montant :</label><br>
+            <label class="form-label">Montant :</label>
             <input type="number"
+                   class="form-control"
                    name="montant"
                    step="0.01"
                    min="0.01"
@@ -92,9 +91,9 @@
         <br>
 
         <div>
-            <label>Devise :</label><br>
+            <label class="form-label">Devise :</label>
 
-            <select name="devise" required>
+            <select class="form-select" name="devise" required>
                 <option value="CDF" {{ old('devise', 'CDF') == 'CDF' ? 'selected' : '' }}>
                     Franc congolais (CDF)
                 </option>
@@ -108,9 +107,9 @@
         <br>
 
         <div>
-            <label>Périodicité :</label><br>
+            <label class="form-label">Périodicité :</label>
 
-            <select name="periodicite" required>
+            <select class="form-select" name="periodicite" required>
                 <option value="annuelle" {{ old('periodicite', 'annuelle') == 'annuelle' ? 'selected' : '' }}>
                     Annuelle
                 </option>
@@ -132,17 +131,18 @@
         <br>
 
         <div>
-            <label>Référence officielle autorisant le tarif :</label><br>
+            <label class="form-label">Référence officielle autorisant le tarif :</label>
 
-            <textarea name="reference_officielle" rows="3" cols="40">{{ old('reference_officielle') }}</textarea>
+            <textarea class="form-control" name="reference_officielle" rows="3" cols="40">{{ old('reference_officielle') }}</textarea>
         </div>
 
         <br>
 
         <div>
-            <label>Date de la référence officielle :</label><br>
+            <label class="form-label">Date de la référence officielle :</label>
 
             <input type="date"
+                   class="form-control"
                    name="date_reference"
                    value="{{ old('date_reference') }}">
         </div>
@@ -150,9 +150,9 @@
         <br>
 
         <div>
-            <label>Statut :</label><br>
+            <label class="form-label">Statut :</label>
 
-            <select name="statut" required>
+            <select class="form-select" name="statut" required>
                 <option value="1" {{ old('statut', '1') == '1' ? 'selected' : '' }}>
                     Actif
                 </option>
@@ -165,9 +165,7 @@
 
         <br>
 
-        <button type="submit">Enregistrer le tarif</button>
+        <button class="btn btn-primary" type="submit">Enregistrer le tarif</button>
 
     </form>
-
-</body>
-</html>
+@endsection

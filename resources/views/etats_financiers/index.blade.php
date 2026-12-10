@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>État financier des élèves - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+État financier des élèves - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -197,10 +197,9 @@
             }
         }
     </style>
-</head>
+@endpush
 
-<body>
-
+@section('content')
 <div class="conteneur">
 
     <h1>État financier des élèves</h1>
@@ -467,6 +466,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+@endsection

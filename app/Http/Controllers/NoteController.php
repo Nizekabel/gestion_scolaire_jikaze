@@ -2,32 +2,62 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Note;
+use App\Models\Classe;
 use App\Models\Evaluation;
 use App\Models\Inscription;
+use App\Models\Note;
+use App\Models\User;
+use App\Notifications\RoleNotification;
+use App\Services\JournalActiviteService;
+use App\UserRole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
 
 class NoteController extends Controller
 {
     // Afficher les évaluations disponibles pour la saisie des notes
-    public function index()
+    public function index(Request $request): View
     {
-        $evaluations = Evaluation::with([
+        $query = Evaluation::with([
             'periodeScolaire.anneeScolaire',
             'classe',
             'matiere',
-        ])
-            ->orderByDesc('date_evaluation')
-            ->paginate(15);
+        ]);
 
-        return view('notes.index', compact('evaluations'));
+        if ($request->user()->hasRole(UserRole::Teacher)) {
+            $query->whereExists(function ($affectations): void {
+                $affectations->selectRaw('1')
+                    ->from('affectations_enseignants')
+                    ->whereColumn('affectations_enseignants.classe_id', 'evaluations.classe_id')
+                    ->whereColumn('affectations_enseignants.matiere_id', 'evaluations.matiere_id')
+                    ->where('affectations_enseignants.user_id', request()->user()->id);
+            });
+        }
+
+        if ($request->filled('classe_id')) {
+            $query->where('classe_id', $request->input('classe_id'));
+        }
+
+        $evaluations = $query
+            ->orderByDesc('date_evaluation')
+            ->paginate(15)
+            ->withQueryString();
+        $classes = Classe::query()
+            ->when($request->user()->hasRole(UserRole::Teacher), fn ($query) => $query
+                ->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id)))
+            ->orderBy('nom')
+            ->get();
+
+        return view('notes.index', compact('evaluations', 'classes'));
     }
 
     // Afficher les élèves d'une évaluation et les notes déjà enregistrées
     public function create(Request $request)
     {
-        if (!$request->filled('evaluation_id')) {
+        if (! $request->filled('evaluation_id')) {
             return redirect()->route('notes.index')
                 ->with('error', 'Veuillez sélectionner une évaluation.');
         }
@@ -37,6 +67,8 @@ class NoteController extends Controller
             'classe',
             'matiere',
         ])->findOrFail($request->evaluation_id);
+
+        $this->verifierAffectationEnseignant($evaluation);
 
         $inscriptions = Inscription::with('eleve')
             ->where('classe_id', $evaluation->classe_id)
@@ -88,7 +120,7 @@ class NoteController extends Controller
             $evaluation = Evaluation::with('periodeScolaire')
                 ->find($request->evaluation_id);
 
-            if (!$evaluation) {
+            if (! $evaluation) {
                 return;
             }
 
@@ -111,7 +143,7 @@ class NoteController extends Controller
                     ->where('statut', 'active')
                     ->first();
 
-                if (!$inscription) {
+                if (! $inscription) {
                     $validator->errors()->add(
                         "notes.$inscriptionId",
                         "Cette inscription ne correspond pas à une inscription active de la classe et de l'année scolaire de l'évaluation."
@@ -128,7 +160,7 @@ class NoteController extends Controller
                 }
             }
 
-            if (!$auMoinsUneNote) {
+            if (! $auMoinsUneNote) {
                 $validator->errors()->add(
                     'notes',
                     'Veuillez saisir au moins une note.'
@@ -141,6 +173,8 @@ class NoteController extends Controller
         $evaluation = Evaluation::findOrFail(
             $donnees['evaluation_id']
         );
+
+        $this->verifierAffectationEnseignant($evaluation);
 
         foreach ($donnees['notes'] as $inscriptionId => $valeur) {
 
@@ -159,6 +193,31 @@ class NoteController extends Controller
             );
         }
 
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'saisie notes',
+            'Notes',
+            'Saisie ou mise à jour de notes.',
+            ['evaluation_id' => $evaluation->id, 'nombre_notes' => count($donnees['notes'])]
+        );
+
+        $eleves = User::query()
+            ->where('role', UserRole::Student->value)
+            ->whereIn('eleve_id', Inscription::query()
+                ->whereIn('id', array_keys($donnees['notes']))
+                ->pluck('eleve_id'))
+            ->get();
+
+        Notification::send(
+            $eleves,
+            new RoleNotification(
+                'Nouveaux résultats',
+                'De nouvelles notes sont disponibles dans votre espace élève.',
+                'success',
+                route('eleve.notes')
+            )
+        );
+
         return redirect()->route('notes.create', [
             'evaluation_id' => $evaluation->id,
         ])->with('success', 'Les notes ont été enregistrées avec succès.');
@@ -167,6 +226,8 @@ class NoteController extends Controller
     // Consulter une note
     public function show(Note $note)
     {
+        $this->verifierAffectationEnseignant($note->evaluation);
+
         $note->load([
             'evaluation.periodeScolaire.anneeScolaire',
             'evaluation.classe',
@@ -180,6 +241,8 @@ class NoteController extends Controller
     // Afficher le formulaire de modification d'une note
     public function edit(Note $note)
     {
+        $this->verifierAffectationEnseignant($note->evaluation);
+
         $note->load([
             'evaluation',
             'inscription.eleve',
@@ -191,12 +254,14 @@ class NoteController extends Controller
     // Modifier une note
     public function update(Request $request, Note $note)
     {
+        $this->verifierAffectationEnseignant($note->evaluation);
+
         $request->validate([
             'note' => [
                 'required',
                 'numeric',
                 'min:0',
-                'max:' . $note->evaluation->bareme,
+                'max:'.$note->evaluation->bareme,
             ],
             'observation' => [
                 'nullable',
@@ -209,6 +274,14 @@ class NoteController extends Controller
             'observation',
         ]));
 
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'modification note',
+            'Notes',
+            'Modification d’une note.',
+            ['note_id' => $note->id, 'evaluation_id' => $note->evaluation_id]
+        );
+
         return redirect()->route('notes.index')
             ->with('success', 'La note a été modifiée avec succès.');
     }
@@ -216,9 +289,31 @@ class NoteController extends Controller
     // Supprimer une note
     public function destroy(Note $note)
     {
+        $this->verifierAffectationEnseignant($note->evaluation);
+
         $note->delete();
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'suppression note',
+            'Notes',
+            'Suppression d’une note.',
+            ['note_id' => $note->id, 'evaluation_id' => $note->evaluation_id]
+        );
 
         return redirect()->route('notes.index')
             ->with('success', 'La note a été supprimée avec succès.');
+    }
+
+    private function verifierAffectationEnseignant(Evaluation $evaluation): void
+    {
+        abort_unless(
+            ! request()->user()->hasRole(UserRole::Teacher)
+                || request()->user()->estAffecteA(
+                    $evaluation->classe_id,
+                    $evaluation->matiere_id
+                ),
+            404
+        );
     }
 }

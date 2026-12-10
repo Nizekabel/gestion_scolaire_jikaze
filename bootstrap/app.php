@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordWasChanged;
+use App\Http\Middleware\EnsureUserHasRole;
+use App\UserRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +15,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => route('connexion')
+        );
+        $middleware->redirectUsersTo(
+            fn (Request $request) => match ($request->user()?->role) {
+                UserRole::Student => route('eleve.dashboard'),
+                UserRole::Accountant => route('finance.dashboard'),
+                UserRole::Teacher => route('teacher.dashboard'),
+                default => route('dashboard'),
+            }
+        );
+        $middleware->alias([
+            'role' => EnsureUserHasRole::class,
+            'password.changed' => EnsurePasswordWasChanged::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

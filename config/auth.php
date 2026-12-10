@@ -20,6 +20,12 @@ return [
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
+    'initial_admin' => [
+        'username' => env('ADMIN_INITIAL_USERNAME', 'admin'),
+        'email' => env('ADMIN_INITIAL_EMAIL', 'admin@jikaze.local'),
+        'password' => env('ADMIN_INITIAL_PASSWORD', 'admin'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Guards

@@ -1,19 +1,17 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fiche de l'élève - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Fiche de l'élève - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Fiche individuelle de l'élève</h2>
 
     @if(session('success'))
-        <p style="color: green;">
+        <div class="alert alert-success" role="status">
             {{ session('success') }}
-        </p>
+        </div>
     @endif
 
     <h3>Informations personnelles</h3>
@@ -56,7 +54,7 @@
     <h3>Historique scolaire</h3>
 
     <p>
-        <a href="{{ route('historiques_scolaires.show', $eleve->id) }}">
+        <a class="btn btn-outline-primary" href="{{ route('historiques_scolaires.show', $eleve->id) }}">
             Consulter l'historique scolaire de cet élève
         </a>
     </p>
@@ -65,9 +63,7 @@
 
     @if($eleve->statut)
 
-        <a href="{{ route('eleves.edit', $eleve->id) }}">
-            <button type="button">Modifier les informations</button>
-        </a>
+        <a class="btn btn-primary" href="{{ route('eleves.edit', $eleve->id) }}">Modifier les informations</a>
 
         <br><br>
 
@@ -78,7 +74,7 @@
             @csrf
             @method('DELETE')
 
-            <button type="submit">Désactiver le dossier</button>
+            <button class="btn btn-outline-danger" type="submit">Désactiver le dossier</button>
 
         </form>
 
@@ -90,7 +86,5 @@
 
     <br>
 
-    <a href="{{ route('eleves.index') }}">Retour à la liste des élèves</a>
-
-</body>
-</html>
+    <a class="btn btn-outline-secondary" href="{{ route('eleves.index') }}">Retour à la liste des élèves</a>
+@endsection

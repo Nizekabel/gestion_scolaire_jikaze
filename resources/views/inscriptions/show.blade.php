@@ -1,31 +1,29 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails de l'inscription - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Détails de l'inscription - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Détails de l'inscription annuelle</h2>
 
-    <a href="{{ route('inscriptions.index') }}">
+    <a class="btn btn-outline-secondary mb-3" href="{{ route('inscriptions.index') }}">
         Retour à la liste des inscriptions
     </a>
 
     <br><br>
 
     @if(session('success'))
-        <p style="color: green;">
+        <div class="alert alert-success" role="status">
             {{ session('success') }}
-        </p>
+        </div>
     @endif
 
     @if(session('error'))
-        <p style="color: red;">
+        <div class="alert alert-danger" role="alert">
             {{ session('error') }}
-        </p>
+        </div>
     @endif
 
     <hr>
@@ -75,13 +73,13 @@
         <strong>Statut :</strong>
 
         @if($inscription->statut === 'active')
-            <strong style="color: green;">
+            <span class="badge text-bg-success">
                 Active
-            </strong>
+            </span>
         @else
-            <strong style="color: red;">
+            <span class="badge text-bg-danger">
                 Annulée
-            </strong>
+            </span>
         @endif
     </p>
 
@@ -91,17 +89,15 @@
         <h3>Actions</h3>
 
         <p>
-            <a href="{{ route('changements_classes.create', $inscription->id) }}">
+            <a class="btn btn-primary" href="{{ route('changements_classes.create', $inscription->id) }}">
                 Changer de classe
             </a>
         </p>
 
         <p>
-            <a href="{{ route('certificats_inscriptions.show', $inscription->id) }}">
+            <a class="btn btn-outline-primary" href="{{ route('certificats_inscriptions.show', $inscription->id) }}">
                 Imprimer le certificat d'inscription
             </a>
         </p>
     @endif
-
-</body>
-</html>
+@endsection

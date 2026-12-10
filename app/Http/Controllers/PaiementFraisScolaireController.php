@@ -2,29 +2,74 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AnneeScolaire;
+use App\Models\Classe;
+use App\Models\Eleve;
 use App\Models\Inscription;
 use App\Models\PaiementFraisScolaire;
 use App\Models\TarifFraisScolaire;
+use App\Models\TypeFraisScolaire;
+use App\Models\User;
+use App\Notifications\RoleNotification;
+use App\Services\JournalActiviteService;
+use App\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class PaiementFraisScolaireController extends Controller
 {
     // Afficher la liste des paiements
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'annee_scolaire_id' => ['nullable', 'integer', 'exists:annee_scolaires,id'],
+            'classe_id' => ['nullable', 'integer', 'exists:classes,id'],
+            'eleve_id' => ['nullable', 'integer', 'exists:eleves,id'],
+            'type_frais_scolaire_id' => ['nullable', 'integer', 'exists:type_frais_scolaires,id'],
+            'periodicite' => ['nullable', 'in:annuelle,unique,trimestrielle,mensuelle'],
+            'date_debut' => ['nullable', 'date'],
+            'date_fin' => ['nullable', 'date', 'after_or_equal:date_debut'],
+        ]);
+
         $paiements = PaiementFraisScolaire::with([
             'inscription.eleve',
             'inscription.classe.niveau',
             'tarifFraisScolaire.typeFraisScolaire',
             'tarifFraisScolaire.niveau',
         ])
+            ->when($filters['annee_scolaire_id'] ?? null, fn ($query, int $anneeId) => $query
+                ->whereHas('inscription', fn ($inscriptions) => $inscriptions
+                    ->where('annee_scolaire_id', $anneeId)))
+            ->when($filters['classe_id'] ?? null, fn ($query, int $classeId) => $query
+                ->whereHas('inscription', fn ($inscriptions) => $inscriptions
+                    ->where('classe_id', $classeId)))
+            ->when($filters['eleve_id'] ?? null, fn ($query, int $eleveId) => $query
+                ->whereHas('inscription', fn ($inscriptions) => $inscriptions
+                    ->where('eleve_id', $eleveId)))
+            ->when($filters['type_frais_scolaire_id'] ?? null, fn ($query, int $typeId) => $query
+                ->whereHas('tarifFraisScolaire', fn ($tarifs) => $tarifs
+                    ->where('type_frais_scolaire_id', $typeId)))
+            ->when($filters['periodicite'] ?? null, fn ($query, string $periodicite) => $query
+                ->whereHas('tarifFraisScolaire', fn ($tarifs) => $tarifs
+                    ->where('periodicite', $periodicite)))
+            ->when($filters['date_debut'] ?? null, fn ($query, string $date) => $query
+                ->whereDate('date_paiement', '>=', $date))
+            ->when($filters['date_fin'] ?? null, fn ($query, string $date) => $query
+                ->whereDate('date_paiement', '<=', $date))
             ->latest('date_paiement')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('paiements_frais_scolaires.index', compact('paiements'));
+        return view('paiements_frais_scolaires.index', [
+            'paiements' => $paiements,
+            'annees' => AnneeScolaire::query()->orderByDesc('date_debut')->get(),
+            'classes' => Classe::query()->with(['niveau', 'option'])->orderBy('nom')->get(),
+            'eleves' => Eleve::query()->orderBy('nom')->orderBy('prenom')->get(),
+            'typesFrais' => TypeFraisScolaire::query()->orderBy('nom')->get(),
+        ]);
     }
 
     // Afficher le formulaire de création
@@ -112,7 +157,7 @@ class PaiementFraisScolaireController extends Controller
             }
 
             // Vérifier que le tarif est actif
-            if (!$tarif->statut) {
+            if (! $tarif->statut) {
                 throw ValidationException::withMessages([
                     'tarif_frais_scolaire_id' => 'Ce tarif n\'est pas actif.',
                 ]);
@@ -124,8 +169,7 @@ class PaiementFraisScolaireController extends Controller
                 $inscription->annee_scolaire_id != $tarif->annee_scolaire_id
             ) {
                 throw ValidationException::withMessages([
-                    'tarif_frais_scolaire_id' =>
-                        'Le tarif choisi ne correspond pas au degré / niveau et à l\'année scolaire de l\'inscription.',
+                    'tarif_frais_scolaire_id' => 'Le tarif choisi ne correspond pas au degré / niveau et à l\'année scolaire de l\'inscription.',
                 ]);
             }
 
@@ -169,9 +213,8 @@ class PaiementFraisScolaireController extends Controller
                 );
 
                 throw ValidationException::withMessages([
-                    'montant_paye' =>
-                        'Le montant dépasse le solde restant. Montant maximal autorisé : '
-                        . $soldeAffiche . ' ' . $tarif->devise . '.',
+                    'montant_paye' => 'Le montant dépasse le solde restant. Montant maximal autorisé : '
+                        .$soldeAffiche.' '.$tarif->devise.'.',
                 ]);
             }
 
@@ -179,7 +222,7 @@ class PaiementFraisScolaireController extends Controller
             $paiement = PaiementFraisScolaire::create([
                 'inscription_id' => $donnees['inscription_id'],
                 'tarif_frais_scolaire_id' => $donnees['tarif_frais_scolaire_id'],
-                'numero_recu' => 'TEMP-' . Str::uuid(),
+                'numero_recu' => 'TEMP-'.Str::uuid(),
                 'date_paiement' => $donnees['date_paiement'],
                 'montant_paye' => $donnees['montant_paye'],
                 'devise' => $tarif->devise,
@@ -190,13 +233,38 @@ class PaiementFraisScolaireController extends Controller
 
             // Générer le numéro définitif du reçu
             $paiement->update([
-                'numero_recu' => 'JIK-' .
-                    now()->format('Y') . '-' .
+                'numero_recu' => 'JIK-'.
+                    now()->format('Y').'-'.
                     str_pad($paiement->id, 6, '0', STR_PAD_LEFT),
             ]);
 
             return $paiement;
         });
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'création paiement',
+            'Paiements',
+            'Création d’un paiement scolaire.',
+            [
+                'paiement_id' => $paiement->id,
+                'numero_recu' => $paiement->numero_recu,
+                'inscription_id' => $paiement->inscription_id,
+            ]
+        );
+
+        Notification::send(
+            User::query()
+                ->where('role', UserRole::Accountant->value)
+                ->where('is_active', true)
+                ->get(),
+            new RoleNotification(
+                'Nouveau paiement',
+                "Le paiement {$paiement->numero_recu} a été enregistré.",
+                'success',
+                route('paiements_frais_scolaires.show', $paiement)
+            )
+        );
 
         return redirect()
             ->route('paiements_frais_scolaires.show', $paiement)

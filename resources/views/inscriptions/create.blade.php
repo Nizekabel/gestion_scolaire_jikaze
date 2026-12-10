@@ -1,29 +1,27 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nouvelle inscription - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Nouvelle inscription - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Nouvelle inscription annuelle</h2>
 
-    <a href="{{ route('inscriptions.index') }}">
+    <a class="btn btn-outline-secondary mb-3" href="{{ route('inscriptions.index') }}">
         Retour à la liste des inscriptions
     </a>
 
     <br><br>
 
     @if(session('error'))
-        <div style="color: red;">
+        <div class="alert alert-danger" role="alert">
             {{ session('error') }}
         </div>
     @endif
 
     @if($errors->any())
-        <div style="color: red;">
+        <div class="alert alert-danger" role="alert">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
             <ul>
                 @foreach($errors->all() as $erreur)
@@ -35,7 +33,7 @@
 
     @if(!$annee)
 
-        <p style="color: red;">
+        <p class="alert alert-warning" role="status">
             Aucune année scolaire active. Impossible de procéder à une inscription.
         </p>
 
@@ -59,14 +57,15 @@
             <form
                 action="{{ route('inscriptions.store') }}"
                 method="POST"
+                class="card card-body shadow-sm"
             >
                 @csrf
 
                 <h3>Informations de l'élève</h3>
 
-                <label for="eleve_id">Élève :</label><br>
+                <label class="form-label" for="eleve_id">Élève :</label>
 
-                <select name="eleve_id" id="eleve_id" required>
+                <select class="form-select" name="eleve_id" id="eleve_id" required>
                     <option value="">-- Sélectionner un élève --</option>
 
                     @foreach($eleves as $eleve)
@@ -84,9 +83,9 @@
 
                 <h3>Informations scolaires</h3>
 
-                <label for="classe_id">Classe :</label><br>
+                <label class="form-label" for="classe_id">Classe :</label>
 
-                <select name="classe_id" id="classe_id" required>
+                <select class="form-select" name="classe_id" id="classe_id" required>
                     <option value="">-- Sélectionner une classe --</option>
 
                     @foreach($classes as $classe)
@@ -107,9 +106,10 @@
 
                 <br><br>
 
-                <label for="date_inscription">Date d'inscription :</label><br>
+                <label class="form-label" for="date_inscription">Date d'inscription :</label>
 
                 <input
+                    class="form-control"
                     type="date"
                     name="date_inscription"
                     id="date_inscription"
@@ -119,7 +119,7 @@
 
                 <br><br>
 
-                <button type="submit">
+                <button class="btn btn-primary" type="submit">
                     Enregistrer l'inscription
                 </button>
 
@@ -128,6 +128,4 @@
         @endif
 
     @endif
-
-</body>
-</html>
+@endsection

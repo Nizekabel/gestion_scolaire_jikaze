@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Périodes scolaires - Institut JIKAZE</title>
-    <style>
+@extends('layouts.app')
+
+@section('title')
+Périodes scolaires - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -143,9 +144,9 @@
             table { min-width: 850px; }
         }
     </style>
-</head>
-<body>
+@endpush
 
+@section('content')
 <div class="container">
 
     <h1>Gestion des périodes scolaires</h1>
@@ -296,6 +297,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+@endsection

@@ -1,28 +1,28 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Types de frais scolaires - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Types de frais scolaires - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Gestion des types de frais scolaires</h2>
 
     @if(session('success'))
-        <p style="color: green;">
+        <div class="alert alert-success" role="status">
             {{ session('success') }}
-        </p>
+        </div>
     @endif
 
     <p>
-        <a href="{{ route('types_frais_scolaires.create') }}">
+        <a class="btn btn-primary mb-3" href="{{ route('types_frais_scolaires.create') }}">
             Ajouter un type de frais
         </a>
     </p>
 
-    <table border="1" cellpadding="10" cellspacing="0">
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
         <thead>
             <tr>
                 <th>N°</th>
@@ -43,25 +43,25 @@
                         {{ $typeFrais->statut ? 'Actif' : 'Inactif' }}
                     </td>
                     <td>
-                        <a href="{{ route('types_frais_scolaires.show', $typeFrais) }}">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ route('types_frais_scolaires.show', $typeFrais) }}">
                             Voir
                         </a>
 
                         |
 
-                        <a href="{{ route('types_frais_scolaires.edit', $typeFrais) }}">
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('types_frais_scolaires.edit', $typeFrais) }}">
                             Modifier
                         </a>
 
                         |
 
-                        <form action="{{ route('types_frais_scolaires.destroy', $typeFrais) }}"
+                        <form class="d-inline" action="{{ route('types_frais_scolaires.destroy', $typeFrais) }}"
                               method="POST"
-                              style="display:inline;">
+                              >
                             @csrf
                             @method('DELETE')
 
-                            <button type="submit"
+                            <button class="btn btn-sm btn-outline-danger" type="submit"
                                     onclick="return confirm('Voulez-vous vraiment supprimer ce type de frais ?')">
                                 Supprimer
                             </button>
@@ -77,10 +77,10 @@
             @endforelse
         </tbody>
     </table>
+        </div>
+    </div>
 
     <div>
         {{ $typesFrais->links() }}
     </div>
-
-</body>
-</html>
+@endsection

@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Listes de classe - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Listes de classe - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         @media print {
             .actions, form {
                 display: none;
@@ -23,9 +23,9 @@
             text-align: left;
         }
     </style>
-</head>
-<body>
+@endpush
 
+@section('content')
     <h1>INSTITUT JIKAZE</h1>
     <h2>Listes des élèves par classe</h2>
 
@@ -181,6 +181,4 @@
     <button class="actions" onclick="window.print()">
         Imprimer la liste
     </button>
-
-</body>
-</html>
+@endsection

@@ -1,0 +1,497 @@
+.bulletin-page .card {
+    border-radius: 0;
+}
+
+.bulletin-identity {
+    padding: .75rem;
+    border: 1px solid var(--app-border, #e4eaf0);
+    background: #fff;
+}
+
+.bulletin-identity > .row > div {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+}
+
+.bulletin-label {
+    display: block;
+    color: var(--app-muted, #748397);
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.bulletin-summary {
+    border-color: var(--app-border, #e4eaf0);
+    border-radius: 0;
+}
+
+.bulletin-summary strong {
+    color: var(--app-navy, #123c5a);
+    font-size: 1.05rem;
+}
+
+.bulletin-results {
+    min-width: 1050px;
+    font-size: .78rem;
+}
+
+.bulletin-results th,
+.bulletin-results td {
+    vertical-align: middle;
+}
+
+.bulletin-results thead th {
+    min-width: 5.2rem;
+}
+
+.bulletin-results thead th:first-child {
+    min-width: 12rem;
+}
+
+.bulletin-results .bulletin-total,
+.bulletin-results tfoot {
+    background: #edf3f7;
+    font-weight: 700;
+}
+
+.bulletin-maximum-row th,
+.bulletin-maximum-row td {
+    background: #e7edf1;
+    font-weight: 700;
+}
+
+.bulletin-heading {
+    color: var(--app-navy, #123c5a);
+}
+
+.bulletin-official-heading {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 5rem;
+    gap: .75rem;
+    align-items: start;
+    padding-bottom: .5rem;
+    border-bottom: 1px solid #526171;
+}
+
+.bulletin-flag-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #526171;
+}
+
+.bulletin-administrative-line,
+.bulletin-subdivision,
+.bulletin-school-name,
+.bulletin-school-level,
+.bulletin-school-location,
+.bulletin-school-year {
+    margin-bottom: .2rem;
+    line-height: 1.2;
+}
+
+.bulletin-administrative-line {
+    font-size: .82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.bulletin-school-name {
+    margin-top: .35rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.bulletin-school-level {
+    font-weight: 700;
+}
+
+.bulletin-title {
+    margin: .35rem 0 .1rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.bulletin-seal-space {
+    display: flex;
+    min-height: 5rem;
+    align-items: center;
+    justify-content: center;
+    padding: .3rem;
+    border: 1px dashed #6c757d;
+    color: #536170;
+    font-size: .65rem;
+    text-align: center;
+}
+
+.bulletin-signature-line {
+    display: block;
+    width: min(100%, 15rem);
+    height: 2rem;
+    margin: 0 auto .35rem;
+    border-bottom: 1px solid #526171;
+}
+
+.bulletin-general-table {
+    font-size: .78rem;
+}
+
+.bulletin-general-table th {
+    background: #f3f6f8;
+    white-space: nowrap;
+}
+
+.bulletin-decision {
+    padding: .5rem .65rem;
+    border: 1px solid #8a969f;
+    background: #fff;
+}
+
+.bulletin-decision-status {
+    color: #536170;
+}
+
+.bulletin-decision-options {
+    font-size: .82rem;
+}
+
+.bulletin-decision-box {
+    display: inline-block;
+    width: .9rem;
+    height: .9rem;
+    margin-right: .25rem;
+    border: 1px solid #364451;
+    vertical-align: -.1rem;
+}
+
+.bulletin-stamp {
+    display: flex;
+    width: 10rem;
+    min-height: 4.5rem;
+    align-items: flex-start;
+    justify-content: center;
+    margin-left: auto;
+    padding: .35rem;
+    border: 1px dashed #6c757d;
+    color: #536170;
+    font-size: .7rem;
+    text-align: center;
+}
+
+.bulletin-footer-line {
+    padding-top: .35rem;
+    border-top: 1px solid #8a969f;
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 4mm;
+    }
+
+    html,
+    body,
+    body * {
+        font-family: Arial, sans-serif !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #111 !important;
+    }
+
+    .app-topbar,
+    .app-sidebar,
+    .app-footer,
+    .bulletin-actions {
+        display: none !important;
+    }
+
+    .bulletin-page .alert {
+        display: none !important;
+    }
+
+    .app-shell,
+    .app-main,
+    .app-content {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .bulletin-page {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .bulletin-sheet,
+    .bulletin-summary {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .bulletin-sheet {
+        break-inside: avoid-page;
+        page-break-inside: avoid;
+    }
+
+    .bulletin-lower,
+    .bulletin-general,
+    .bulletin-decision,
+    .bulletin-signatures,
+    .bulletin-stamp,
+    .bulletin-footer-line {
+        break-inside: avoid-page;
+        page-break-inside: avoid;
+    }
+
+    .bulletin-sheet > .card-body {
+        padding: 0 !important;
+    }
+
+    .bulletin-heading {
+        margin-bottom: 1.5mm !important;
+    }
+
+    .bulletin-official-heading {
+        grid-template-columns: 20mm minmax(0, 1fr) 20mm;
+        gap: 2mm;
+        padding-bottom: 1mm;
+    }
+
+    .bulletin-flag-image {
+        width: 20mm;
+    }
+
+    .bulletin-administrative-line,
+    .bulletin-subdivision,
+    .bulletin-school-level,
+    .bulletin-school-location,
+    .bulletin-school-year {
+        margin-bottom: .4mm !important;
+        font-size: 6pt;
+        line-height: 1.05;
+    }
+
+    .bulletin-school-name {
+        margin: .6mm 0 .4mm !important;
+        font-size: 9pt;
+        line-height: 1;
+    }
+
+    .bulletin-title {
+        margin: .7mm 0 .4mm !important;
+        font-size: 10pt;
+        line-height: 1;
+    }
+
+    .bulletin-seal-space {
+        min-height: 20mm;
+        padding: 1mm;
+        font-size: 4.5pt;
+    }
+
+    .bulletin-identity {
+        margin-bottom: 1mm !important;
+        padding: 1mm !important;
+        font-size: 5.2pt;
+    }
+
+    .bulletin-identity h2 {
+        margin-bottom: .5mm !important;
+        font-size: 5.7pt;
+    }
+
+    .bulletin-identity .row {
+        --bs-gutter-x: 1mm;
+        --bs-gutter-y: .5mm;
+    }
+
+    .bulletin-label {
+        font-size: 4.5pt;
+    }
+
+    .bulletin-identity .bulletin-label {
+        display: inline;
+        margin-right: .5mm;
+    }
+
+    .bulletin-page .row.g-2 {
+        --bs-gutter-x: 1mm;
+        --bs-gutter-y: .5mm;
+    }
+
+    .bulletin-summary .card-body {
+        padding: .7mm !important;
+        font-size: 5pt;
+    }
+
+    .bulletin-summary .bulletin-label {
+        font-size: 4.2pt;
+    }
+
+    .bulletin-summary strong {
+        font-size: 5.5pt;
+    }
+
+    .bulletin-sheet section[aria-labelledby="resultats-scolaires"] h2 {
+        margin-bottom: .6mm !important;
+        font-size: 5.8pt;
+    }
+
+    .bulletin-table-wrap {
+        overflow: visible !important;
+    }
+
+    .bulletin-results {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 5.2pt;
+        line-height: 1;
+    }
+
+    .bulletin-results th,
+    .bulletin-results td {
+        min-width: 0 !important;
+        padding: .1mm .2mm !important;
+        overflow-wrap: anywhere;
+    }
+
+    .bulletin-results th:first-child {
+        width: 22%;
+    }
+
+    .bulletin-maximum-row {
+        font-size: 4.5pt;
+    }
+
+    .bulletin-maximum-row th,
+    .bulletin-maximum-row td {
+        padding: .1mm .2mm !important;
+        background: #e7edf1 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .bulletin-results small {
+        font-size: 4pt !important;
+        line-height: 1;
+    }
+
+    .bulletin-results .bulletin-total,
+    .bulletin-results tfoot {
+        background: #edf3f7 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .bulletin-results thead {
+        display: table-header-group;
+    }
+
+    .bulletin-results tr,
+    .bulletin-signatures,
+    .bulletin-general-table tr,
+    .bulletin-decision-options > div {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .bulletin-general {
+        margin-top: 1mm !important;
+    }
+
+    .bulletin-general h2,
+    .bulletin-decision h2 {
+        margin-bottom: .5mm !important;
+        font-size: 5.5pt;
+    }
+
+    .bulletin-general-table {
+        margin-bottom: .5mm !important;
+        font-size: 4.5pt;
+        line-height: 1;
+    }
+
+    .bulletin-general-table th,
+    .bulletin-general-table td {
+        padding: .35mm .45mm !important;
+    }
+
+    .bulletin-general-table th {
+        white-space: normal;
+    }
+
+    .bulletin-decision {
+        margin-top: 1mm !important;
+        padding: .7mm 1mm;
+    }
+
+    .bulletin-decision-status,
+    .bulletin-decision-options {
+        margin-bottom: .5mm !important;
+        font-size: 4.3pt;
+        line-height: 1;
+    }
+
+    .bulletin-decision-box {
+        width: 2.2mm;
+        height: 2.2mm;
+        margin-right: .5mm;
+        vertical-align: -.4mm;
+    }
+
+    .bulletin-footnote {
+        margin: 1mm 0 !important;
+        font-size: 4pt !important;
+    }
+
+    .bulletin-signatures {
+        margin-top: 1mm !important;
+    }
+
+    .bulletin-signatures > p {
+        margin-bottom: .5mm !important;
+        font-size: 4.5pt;
+    }
+
+    .bulletin-signatures .row {
+        --bs-gutter-x: 1mm;
+        --bs-gutter-y: .5mm;
+    }
+
+    .bulletin-signature-line {
+        height: 7mm;
+        margin-bottom: .4mm;
+    }
+
+    .bulletin-signatures .small {
+        font-size: 4.4pt;
+        line-height: 1;
+    }
+
+    .bulletin-stamp {
+        width: 30mm;
+        min-height: 13mm;
+        margin-top: 1mm !important;
+        padding: .5mm;
+        font-size: 4.4pt;
+    }
+
+    .bulletin-footer-line {
+        margin-top: 1mm !important;
+        padding-top: .6mm;
+        font-size: 4.5pt;
+    }
+}

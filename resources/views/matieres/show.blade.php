@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails de la matière - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Détails de la matière - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -92,10 +92,9 @@
             background: #d97706;
         }
     </style>
-</head>
+@endpush
 
-<body>
-
+@section('content')
 <div class="conteneur">
 
     <h1>Détails de la matière</h1>
@@ -120,6 +119,11 @@
     <div class="information">
         <strong>Description</strong>
         <p>{{ $matiere->description ?: 'Aucune description renseignée.' }}</p>
+    </div>
+
+    <div class="information">
+        <strong>Mode de calcul des périodes</strong>
+        <p>{{ $matiere->conversion_sur_dix ? 'Conversion sur 10' : 'Sans conversion sur 10' }}</p>
     </div>
 
     {{-- Statut --}}
@@ -160,6 +164,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+@endsection

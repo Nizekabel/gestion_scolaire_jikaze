@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Eleve extends Model
 {
@@ -46,8 +47,8 @@ class Eleve extends Model
                     ? ((int) substr($dernierEleve->matricule, -4)) + 1
                     : 1;
 
-                $eleve->matricule = 'JIK-' . $annee . '-'
-                    . str_pad($numero, 4, '0', STR_PAD_LEFT);
+                $eleve->matricule = 'JIK-'.$annee.'-'
+                    .str_pad($numero, 4, '0', STR_PAD_LEFT);
             }
         });
     }
@@ -67,5 +68,10 @@ class Eleve extends Model
     public function changementsClasses(): HasMany
     {
         return $this->hasMany(ChangementClasse::class);
+    }
+
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class);
     }
 }

@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Evaluation;
-use App\Models\PeriodeScolaire;
+use App\Models\AffectationEnseignant;
 use App\Models\Classe;
+use App\Models\Evaluation;
 use App\Models\Matiere;
+use App\Models\PeriodeScolaire;
+use App\Models\User;
+use App\Notifications\RoleNotification;
+use App\Services\JournalActiviteService;
+use App\UserRole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 
 class EvaluationController extends Controller
@@ -19,6 +25,16 @@ class EvaluationController extends Controller
             'classe',
             'matiere',
         ]);
+
+        if ($request->user()->hasRole(UserRole::Teacher)) {
+            $query->whereExists(function ($affectations): void {
+                $affectations->selectRaw('1')
+                    ->from('affectations_enseignants')
+                    ->whereColumn('affectations_enseignants.classe_id', 'evaluations.classe_id')
+                    ->whereColumn('affectations_enseignants.matiere_id', 'evaluations.matiere_id')
+                    ->where('affectations_enseignants.user_id', request()->user()->id);
+            });
+        }
 
         if ($request->filled('periode_scolaire_id')) {
             $query->where('periode_scolaire_id', $request->periode_scolaire_id);
@@ -45,8 +61,18 @@ class EvaluationController extends Controller
             ->orderByDesc('date_debut')
             ->get();
 
-        $classes = Classe::orderBy('nom')->get();
-        $matieres = Matiere::orderBy('nom')->get();
+        $classes = Classe::query()
+            ->when($request->user()->hasRole(UserRole::Teacher), fn ($query) => $query
+                ->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id)))
+            ->orderBy('nom')
+            ->get();
+        $matieres = Matiere::query()
+            ->when($request->user()->hasRole(UserRole::Teacher), fn ($query) => $query
+                ->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id)))
+            ->orderBy('nom')
+            ->get();
 
         return view('evaluations.index', compact(
             'evaluations',
@@ -57,7 +83,7 @@ class EvaluationController extends Controller
     }
 
     // Afficher le formulaire de création
-    public function create()
+    public function create(Request $request)
     {
         $periodes = PeriodeScolaire::with('anneeScolaire')
             ->where('statut', true)
@@ -65,10 +91,16 @@ class EvaluationController extends Controller
             ->get();
 
         $classes = Classe::where('statut', true)
+            ->when($request->user()->hasRole(UserRole::Teacher), fn ($query) => $query
+                ->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id)))
             ->orderBy('nom')
             ->get();
 
         $matieres = Matiere::where('statut', true)
+            ->when($request->user()->hasRole(UserRole::Teacher), fn ($query) => $query
+                ->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id)))
             ->orderBy('nom')
             ->get();
 
@@ -86,7 +118,38 @@ class EvaluationController extends Controller
 
         $donnees['statut'] = true;
 
-        Evaluation::create($donnees);
+        $evaluation = Evaluation::create($donnees);
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'création évaluation',
+            'Évaluations',
+            'Création d’une évaluation.',
+            ['evaluation_id' => $evaluation->id, 'matiere_id' => $evaluation->matiere_id]
+        );
+
+        $enseignants = AffectationEnseignant::query()
+            ->where('classe_id', $evaluation->classe_id)
+            ->where('matiere_id', $evaluation->matiere_id)
+            ->with('enseignant')
+            ->get()
+            ->pluck('enseignant')
+            ->filter()
+            ->unique('id');
+        $prefets = User::query()
+            ->where('role', UserRole::Prefect->value)
+            ->where('is_active', true)
+            ->get();
+
+        Notification::send(
+            $enseignants->concat($prefets)->unique('id'),
+            new RoleNotification(
+                'Nouvelle évaluation',
+                "{$evaluation->titre} a été ajoutée pour votre classe et votre matière.",
+                'info',
+                route('evaluations.show', $evaluation)
+            )
+        );
 
         return redirect()
             ->route('evaluations.index')
@@ -96,6 +159,15 @@ class EvaluationController extends Controller
     // Afficher les détails d'une évaluation
     public function show(Evaluation $evaluation)
     {
+        abort_unless(
+            ! request()->user()->hasRole(UserRole::Teacher)
+                || request()->user()->estAffecteA(
+                    $evaluation->classe_id,
+                    $evaluation->matiere_id
+                ),
+            404
+        );
+
         $evaluation->load([
             'periodeScolaire.anneeScolaire',
             'classe',
@@ -139,6 +211,14 @@ class EvaluationController extends Controller
 
         $evaluation->update($donnees);
 
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'modification évaluation',
+            'Évaluations',
+            'Modification d’une évaluation.',
+            ['evaluation_id' => $evaluation->id, 'matiere_id' => $evaluation->matiere_id]
+        );
+
         return redirect()
             ->route('evaluations.index')
             ->with('success', 'L’évaluation a été modifiée avec succès.');
@@ -149,6 +229,14 @@ class EvaluationController extends Controller
     {
         $evaluation->update(['statut' => false]);
 
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'désactivation évaluation',
+            'Évaluations',
+            'Désactivation d’une évaluation.',
+            ['evaluation_id' => $evaluation->id]
+        );
+
         return redirect()
             ->route('evaluations.index')
             ->with('success', 'L’évaluation a été désactivée avec succès.');
@@ -158,6 +246,14 @@ class EvaluationController extends Controller
     public function activer(Evaluation $evaluation)
     {
         $evaluation->update(['statut' => true]);
+
+        app(JournalActiviteService::class)->enregistrer(
+            auth()->user(),
+            'réactivation évaluation',
+            'Évaluations',
+            'Réactivation d’une évaluation.',
+            ['evaluation_id' => $evaluation->id]
+        );
 
         return redirect()
             ->route('evaluations.index')
@@ -220,14 +316,14 @@ class EvaluationController extends Controller
             $classe = Classe::find($request->classe_id);
             $matiere = Matiere::find($request->matiere_id);
 
-            if (!$periode || !$classe || !$matiere) {
+            if (! $periode || ! $classe || ! $matiere) {
                 return;
             }
 
             // Vérifier que la date appartient à la période scolaire
             if (
                 $request->filled('date_evaluation')
-                && !$validator->errors()->has('date_evaluation')
+                && ! $validator->errors()->has('date_evaluation')
             ) {
                 if (
                     $request->date_evaluation < $periode->date_debut->format('Y-m-d')
@@ -252,10 +348,20 @@ class EvaluationController extends Controller
                         ->exists();
             }
 
-            if (!$matiereAutorisee) {
+            if (! $matiereAutorisee) {
                 $validator->errors()->add(
                     'matiere_id',
                     'Cette matière n’est pas affectée au niveau ou à l’option de la classe sélectionnée.'
+                );
+            }
+
+            if (
+                $request->user()->hasRole(UserRole::Teacher)
+                && ! $request->user()->estAffecteA($classe->id, $matiere->id)
+            ) {
+                $validator->errors()->add(
+                    'matiere_id',
+                    'Vous n’êtes pas affecté à cette classe et à cette matière.'
                 );
             }
         });

@@ -37,4 +37,9 @@ class Classe extends Model
     {
         return $this->hasMany(Evaluation::class);
     }
+
+    public function affectationsEnseignants(): HasMany
+    {
+        return $this->hasMany(AffectationEnseignant::class);
+    }
 }

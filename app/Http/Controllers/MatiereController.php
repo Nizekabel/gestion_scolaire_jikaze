@@ -3,15 +3,32 @@
 namespace App\Http\Controllers;
 
 use App\Models\Matiere;
+use App\Models\Niveau;
+use App\Models\Option;
+use App\UserRole;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class MatiereController extends Controller
 {
     // Afficher la liste des matières
-    public function index(Request $request)
+    public function index(Request $request): View
     {
+        $filtres = $request->validate([
+            'option_id' => ['nullable', 'integer', 'exists:options,id'],
+            'niveau_id' => ['nullable', 'integer', 'exists:niveaux,id'],
+        ]);
+
         $query = Matiere::query();
+
+        if ($request->user()->hasRole(UserRole::Teacher)) {
+            $query->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                ->where('user_id', $request->user()->id));
+        }
+        $optionId = $filtres['option_id'] ?? null;
+        $niveauId = $filtres['niveau_id'] ?? null;
 
         // Recherche par code ou nom
         if ($request->filled('recherche')) {
@@ -19,7 +36,7 @@ class MatiereController extends Controller
 
             $query->where(function ($q) use ($recherche) {
                 $q->where('code', 'like', "%{$recherche}%")
-                  ->orWhere('nom', 'like', "%{$recherche}%");
+                    ->orWhere('nom', 'like', "%{$recherche}%");
             });
         }
 
@@ -28,10 +45,34 @@ class MatiereController extends Controller
             $query->where('statut', $request->statut);
         }
 
+        if ($optionId !== null || $niveauId !== null) {
+            $query->where(function (Builder $query) use ($optionId, $niveauId): void {
+                if ($optionId !== null) {
+                    $query->whereHas(
+                        'options',
+                        fn (Builder $optionsQuery) => $optionsQuery->whereKey($optionId)
+                    );
+                }
+
+                if ($niveauId !== null) {
+                    $niveauQuery = fn (Builder $niveauxQuery) => $niveauxQuery->whereKey($niveauId);
+
+                    if ($optionId !== null) {
+                        $query->orWhereHas('niveaux', $niveauQuery);
+                    } else {
+                        $query->whereHas('niveaux', $niveauQuery);
+                    }
+                }
+            });
+        }
+
         $matieres = $query->orderBy('nom')->paginate(15)
             ->withQueryString();
 
-        return view('matieres.index', compact('matieres'));
+        $options = Option::query()->orderBy('nom')->get();
+        $niveaux = Niveau::query()->orderBy('ordre')->get();
+
+        return view('matieres.index', compact('matieres', 'options', 'niveaux'));
     }
 
     // Afficher le formulaire d'ajout
@@ -47,6 +88,7 @@ class MatiereController extends Controller
             'code' => ['required', 'string', 'max:30', 'unique:matieres,code'],
             'nom' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'conversion_sur_dix' => ['required', 'boolean'],
         ]);
 
         $donnees['code'] = strtoupper(trim($donnees['code']));
@@ -63,6 +105,14 @@ class MatiereController extends Controller
     // Afficher les détails d'une matière
     public function show(Matiere $matiere)
     {
+        abort_unless(
+            ! request()->user()->hasRole(UserRole::Teacher)
+                || $matiere->affectationsEnseignants()
+                    ->where('user_id', request()->user()->id)
+                    ->exists(),
+            404
+        );
+
         return view('matieres.show', compact('matiere'));
     }
 
@@ -84,6 +134,7 @@ class MatiereController extends Controller
             ],
             'nom' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'conversion_sur_dix' => ['required', 'boolean'],
         ]);
 
         $donnees['code'] = strtoupper(trim($donnees['code']));

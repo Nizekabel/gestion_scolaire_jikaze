@@ -1,22 +1,21 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier un type de frais - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Modifier un type de frais - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Modifier un type de frais scolaire</h2>
 
-    <form action="{{ route('types_frais_scolaires.update', $typeFrais) }}" method="POST">
+    <form action="{{ route('types_frais_scolaires.update', $typeFrais) }}" method="POST" class="card card-body shadow-sm">
         @csrf
         @method('PUT')
 
         <div>
-            <label for="nom">Nom du frais :</label><br>
+            <label class="form-label" for="nom">Nom du frais :</label>
             <input
+                class="form-control"
                 type="text"
                 id="nom"
                 name="nom"
@@ -25,15 +24,16 @@
             >
 
             @error('nom')
-                <p style="color: red;">{{ $message }}</p>
+                <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror
         </div>
 
         <br>
 
         <div>
-            <label for="description">Description :</label><br>
+            <label class="form-label" for="description">Description :</label>
             <textarea
+                class="form-control"
                 id="description"
                 name="description"
                 rows="4"
@@ -41,15 +41,15 @@
             >{{ old('description', $typeFrais->description) }}</textarea>
 
             @error('description')
-                <p style="color: red;">{{ $message }}</p>
+                <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror
         </div>
 
         <br>
 
         <div>
-            <label for="statut">Statut :</label><br>
-            <select id="statut" name="statut" required>
+            <label class="form-label" for="statut">Statut :</label>
+            <select class="form-select" id="statut" name="statut" required>
                 <option value="1" {{ old('statut', $typeFrais->statut ? '1' : '0') == '1' ? 'selected' : '' }}>
                     Actif
                 </option>
@@ -60,18 +60,16 @@
             </select>
 
             @error('statut')
-                <p style="color: red;">{{ $message }}</p>
+                <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror
         </div>
 
         <br>
 
-        <button type="submit">Enregistrer les modifications</button>
+        <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
 
-        <a href="{{ route('types_frais_scolaires.index') }}">
+        <a class="btn btn-outline-secondary" href="{{ route('types_frais_scolaires.index') }}">
             Annuler
         </a>
     </form>
-
-</body>
-</html>
+@endsection

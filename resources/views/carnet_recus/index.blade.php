@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carnet des reçus - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Carnet des reçus - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -187,10 +187,9 @@
             }
         }
     </style>
-</head>
+@endpush
 
-<body>
-
+@section('content')
 <div class="container">
 
     <a href="{{ route('paiements_frais_scolaires.index') }}" class="retour">
@@ -431,6 +430,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+@endsection

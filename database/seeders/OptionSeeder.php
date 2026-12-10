@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Section;
 use App\Models\Option;
+use App\Models\Section;
+use Illuminate\Database\Seeder;
 
 class OptionSeeder extends Seeder
 {
@@ -32,6 +32,21 @@ class OptionSeeder extends Seeder
                 'description' => 'Option littéraire Latin-Mathématique',
             ],
             [
+                'section' => 'Littéraire',
+                'nom' => 'Langues vivantes',
+                'description' => 'Option littéraire consacrée aux langues vivantes',
+            ],
+            [
+                'section' => 'Scientifique',
+                'nom' => 'Bio-Chimie',
+                'description' => 'Option scientifique Biologie-Chimie',
+            ],
+            [
+                'section' => 'Scientifique',
+                'nom' => 'Math-Physique',
+                'description' => 'Option scientifique Mathématiques-Physique',
+            ],
+            [
                 'section' => 'Pédagogique',
                 'nom' => 'Pédagogie générale',
                 'description' => 'Formation pédagogique générale',
@@ -47,6 +62,11 @@ class OptionSeeder extends Seeder
                 'description' => 'Formation en pédagogie maternelle',
             ],
             [
+                'section' => 'Pédagogique',
+                'nom' => 'Pédagogique',
+                'description' => 'Section pédagogique générale',
+            ],
+            [
                 'section' => 'Commerciale et technique',
                 'nom' => 'Commerciale et gestion',
                 'description' => 'Formation commerciale et gestion',
@@ -60,6 +80,56 @@ class OptionSeeder extends Seeder
                 'section' => 'Technique',
                 'nom' => 'Sociale',
                 'description' => 'Formation technique sociale',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Sciences sociales',
+                'description' => 'Formation en sciences sociales',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Construction mécanique',
+                'description' => 'Fabrication et maintenance mécanique',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Électricité',
+                'description' => 'Installations électriques et électroniques',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Électronique',
+                'description' => 'Systèmes électroniques et télécommunications',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Mécanique automobile',
+                'description' => 'Maintenance et réparation automobile',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Coupe et couture',
+                'description' => 'Arts textiles et modélisme',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Arts et métiers',
+                'description' => 'Métiers d’art et artisanat',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Agriculture',
+                'description' => 'Sciences agronomiques et élevage',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Pédagogique technique',
+                'description' => 'Formation pédagogique appliquée au technique',
+            ],
+            [
+                'section' => 'Technique',
+                'nom' => 'Informatique de gestion',
+                'description' => 'Informatique appliquée et gestion de données',
             ],
         ];
 

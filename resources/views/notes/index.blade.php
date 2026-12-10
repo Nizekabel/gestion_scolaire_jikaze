@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saisie des notes - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Saisie des notes - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -72,9 +72,9 @@
             margin-top: 20px;
         }
     </style>
-</head>
-<body>
+@endpush
 
+@section('content')
 <div class="container">
 
     <h1>Saisie des notes des élèves</h1>
@@ -83,6 +83,24 @@
         Sélectionnez une évaluation pour afficher les élèves concernés
         et saisir leurs notes.
     </p>
+
+    <form method="GET" action="{{ route('notes.index') }}" class="row g-3 align-items-end mb-4">
+        <div class="col-12 col-md-8">
+            <label class="form-label fw-semibold" for="classe_id">Classe</label>
+            <select class="form-select" name="classe_id" id="classe_id">
+                <option value="">Toutes les classes</option>
+                @foreach ($classes as $classe)
+                    <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
+                        {{ $classe->nom }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-12 col-md-auto d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <a href="{{ route('notes.index') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </form>
 
     @if (session('success'))
         <div class="message">
@@ -147,6 +165,4 @@
     @endif
 
 </div>
-
-</body>
-</html>
+@endsection

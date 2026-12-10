@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Classe;
 use App\Models\Niveau;
 use App\Models\Option;
+use App\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -18,9 +19,14 @@ class ClasseController extends Controller
         $query = Classe::with(['niveau', 'option'])
             ->withCount('inscriptions');
 
+        if ($request->user()->hasRole(UserRole::Teacher)) {
+            $query->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                ->where('user_id', $request->user()->id));
+        }
+
         // Recherche par nom de classe.
         if ($request->filled('recherche')) {
-            $query->where('nom', 'like', '%' . $request->recherche . '%');
+            $query->where('nom', 'like', '%'.$request->recherche.'%');
         }
 
         // Filtrer par statut.
@@ -105,6 +111,14 @@ class ClasseController extends Controller
      */
     public function show(Classe $classe)
     {
+        abort_unless(
+            ! request()->user()->hasRole(UserRole::Teacher)
+                || $classe->affectationsEnseignants()
+                    ->where('user_id', request()->user()->id)
+                    ->exists(),
+            404
+        );
+
         $classe->load(['niveau', 'option', 'inscriptions.eleve']);
 
         return view('classes.show', compact('classe'));

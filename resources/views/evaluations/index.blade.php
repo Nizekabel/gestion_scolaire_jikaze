@@ -1,191 +1,32 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des évaluations - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-            color: #333;
-        }
+@section('title')
+Gestion des évaluations - Institut JIKAZE
+@endsection
 
-        .conteneur {
-            max-width: 1250px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            margin-top: 0;
-            color: #243b53;
-        }
-
-        .description {
-            color: #666;
-            margin-bottom: 25px;
-        }
-
-        .actions {
-            margin-bottom: 20px;
-        }
-
-        .bouton {
-            display: inline-block;
-            padding: 10px 15px;
-            background: #2563eb;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .bouton:hover {
-            opacity: 0.9;
-        }
-
-        .bouton-secondaire {
-            background: #64748b;
-        }
-
-        .bouton-danger {
-            background: #dc2626;
-        }
-
-        .bouton-success {
-            background: #16a34a;
-        }
-
-        .filtres {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 25px;
-            align-items: end;
-        }
-
-        .champ {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        select {
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            min-width: 170px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #e5e7eb;
-            text-align: left;
-        }
-
-        th {
-            background: #eef2f7;
-        }
-
-        .actions-table {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .actions-table a,
-        .actions-table button {
-            padding: 6px 9px;
-            font-size: 12px;
-        }
-
-        .statut-active {
-            color: #15803d;
-            font-weight: bold;
-        }
-
-        .statut-inactive {
-            color: #dc2626;
-            font-weight: bold;
-        }
-
-        .message {
-            padding: 12px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-        }
-
-        .succes {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .erreur {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .pagination {
-            margin-top: 20px;
-        }
-
-        .pagination a,
-        .pagination span {
-            display: inline-block;
-            padding: 7px 11px;
-            border: 1px solid #ddd;
-            text-decoration: none;
-            color: #2563eb;
-            margin-right: 4px;
-        }
-
-        @media (max-width: 900px) {
-            .conteneur {
-                overflow-x: auto;
-            }
-
-            table {
-                min-width: 1000px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="conteneur">
-
-    <h1>Gestion des évaluations</h1>
-
-    <p class="description">
-        Liste des évaluations organisées par période scolaire, classe et matière.
-    </p>
+@section('content')
+<div class="container-fluid py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small fw-bold text-primary mb-1">Pédagogie</p>
+            <h1 class="h2 mb-2">Gestion des évaluations</h1>
+            <p class="text-secondary mb-0">Liste des évaluations organisées par période, classe et matière.</p>
+        </div>
+        @if (auth()->user()->hasRole(\App\UserRole::Teacher))
+            <a class="btn btn-primary" href="{{ route('evaluations.create') }}">Ajouter une évaluation</a>
+        @else
+            <a class="btn btn-primary" href="{{ route('evaluations.create') }}">Ajouter une évaluation</a>
+        @endif
+    </div>
 
     @if (session('success'))
-        <div class="message succes">
-            {{ session('success') }}
-        </div>
+        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
     @endif
 
     @if ($errors->any())
-        <div class="message erreur">
+        <div class="alert alert-danger" role="alert">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
-            <ul>
+            <ul class="mb-0 mt-2">
                 @foreach ($errors->all() as $erreur)
                     <li>{{ $erreur }}</li>
                 @endforeach
@@ -193,169 +34,142 @@
         </div>
     @endif
 
-    <div class="actions">
-        <a href="{{ route('evaluations.create') }}" class="bouton">
-            Ajouter une évaluation
-        </a>
-    </div>
-
-    <form method="GET" action="{{ route('evaluations.index') }}" class="filtres">
-
-        <div class="champ">
-            <label for="periode_scolaire_id">Période scolaire</label>
-            <select name="periode_scolaire_id" id="periode_scolaire_id">
-                <option value="">Toutes les périodes</option>
-
-                @foreach ($periodes as $periode)
-                    <option value="{{ $periode->id }}"
-                        {{ request('periode_scolaire_id') == $periode->id ? 'selected' : '' }}>
-                        {{ $periode->nom }} -
-                        {{ $periode->anneeScolaire->nom }}
-                    </option>
-                @endforeach
-            </select>
+    <section class="card border-0 shadow-sm mb-4" aria-labelledby="filtres-evaluations">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h2 class="h5 mb-0" id="filtres-evaluations">Recherche et filtres</h2>
         </div>
+        <div class="card-body p-4">
+            <form method="GET" action="{{ route('evaluations.index') }}" class="row g-3 align-items-end">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label fw-semibold" for="periode_scolaire_id">Période scolaire</label>
+                    <select class="form-select" name="periode_scolaire_id" id="periode_scolaire_id">
+                        <option value="">Toutes les périodes</option>
+                        @foreach ($periodes as $periode)
+                            <option value="{{ $periode->id }}" {{ request('periode_scolaire_id') == $periode->id ? 'selected' : '' }}>
+                                {{ $periode->nom }} - {{ $periode->anneeScolaire->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-        <div class="champ">
-            <label for="classe_id">Classe</label>
-            <select name="classe_id" id="classe_id">
-                <option value="">Toutes les classes</option>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label fw-semibold" for="classe_id">Classe</label>
+                    <select class="form-select" name="classe_id" id="classe_id">
+                        <option value="">Toutes les classes</option>
+                        @foreach ($classes as $classe)
+                            <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
+                                {{ $classe->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-                @foreach ($classes as $classe)
-                    <option value="{{ $classe->id }}"
-                        {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
-                        {{ $classe->nom }}
-                    </option>
-                @endforeach
-            </select>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label fw-semibold" for="matiere_id">Matière</label>
+                    <select class="form-select" name="matiere_id" id="matiere_id">
+                        <option value="">Toutes les matières</option>
+                        @foreach ($matieres as $matiere)
+                            <option value="{{ $matiere->id }}" {{ request('matiere_id') == $matiere->id ? 'selected' : '' }}>
+                                {{ $matiere->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label fw-semibold" for="statut">Statut</label>
+                    <select class="form-select" name="statut" id="statut">
+                        <option value="">Tous les statuts</option>
+                        <option value="1" {{ request('statut') === '1' ? 'selected' : '' }}>Active</option>
+                        <option value="0" {{ request('statut') === '0' ? 'selected' : '' }}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{{ route('evaluations.index') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+                </div>
+            </form>
         </div>
+    </section>
 
-        <div class="champ">
-            <label for="matiere_id">Matière</label>
-            <select name="matiere_id" id="matiere_id">
-                <option value="">Toutes les matières</option>
-
-                @foreach ($matieres as $matiere)
-                    <option value="{{ $matiere->id }}"
-                        {{ request('matiere_id') == $matiere->id ? 'selected' : '' }}>
-                        {{ $matiere->nom }}
-                    </option>
-                @endforeach
-            </select>
+    <section class="card border-0 shadow-sm" aria-labelledby="liste-evaluations">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h2 class="h5 mb-0" id="liste-evaluations">Évaluations enregistrées</h2>
         </div>
-
-        <div class="champ">
-            <label for="statut">Statut</label>
-            <select name="statut" id="statut">
-                <option value="">Tous les statuts</option>
-                <option value="1" {{ request('statut') === '1' ? 'selected' : '' }}>
-                    Active
-                </option>
-                <option value="0" {{ request('statut') === '0' ? 'selected' : '' }}>
-                    Inactive
-                </option>
-            </select>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Titre</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Période</th>
+                            <th scope="col">Classe</th>
+                            <th scope="col">Matière</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Barème</th>
+                            <th scope="col">Coefficient</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($evaluations as $evaluation)
+                            <tr>
+                                <th scope="row">{{ $evaluation->titre }}</th>
+                                <td><span class="badge text-bg-light border text-secondary">{{ $evaluation->type }}</span></td>
+                                <td>{{ $evaluation->periodeScolaire->nom }} ({{ $evaluation->periodeScolaire->anneeScolaire->nom }})</td>
+                                <td>{{ $evaluation->classe->nom }}</td>
+                                <td>{{ $evaluation->matiere->nom }}</td>
+                                <td>{{ $evaluation->date_evaluation->format('d/m/Y') }}</td>
+                                <td>{{ $evaluation->bareme }}</td>
+                                <td>{{ $evaluation->coefficient }}</td>
+                                <td>
+                                    @if ($evaluation->statut)
+                                        <span class="badge text-bg-success">Active</span>
+                                    @else
+                                        <span class="badge text-bg-secondary">Inactive</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('evaluations.show', $evaluation) }}">Voir</a>
+                                        @if (! auth()->user()->hasRole(\App\UserRole::Teacher))
+                                            <a class="btn btn-sm btn-outline-secondary" href="{{ route('evaluations.edit', $evaluation) }}">Modifier</a>
+                                            @if ($evaluation->statut)
+                                                <form
+                                                    action="{{ route('evaluations.destroy', $evaluation) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Voulez-vous désactiver cette évaluation ?');"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Désactiver</button>
+                                                </form>
+                                            @else
+                                                <form action="{{ route('evaluations.activer', $evaluation) }}" method="POST">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button class="btn btn-sm btn-success" type="submit">Réactiver</button>
+                                                </form>
+                                            @endif
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td class="text-center text-secondary py-4" colspan="10">Aucune évaluation n'est encore enregistrée.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3">
+                {{ $evaluations->links() }}
+            </div>
         </div>
-
-        <button type="submit" class="bouton">Filtrer</button>
-
-        <a href="{{ route('evaluations.index') }}" class="bouton bouton-secondaire">
-            Réinitialiser
-        </a>
-
-    </form>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Titre</th>
-                <th>Type</th>
-                <th>Période</th>
-                <th>Classe</th>
-                <th>Matière</th>
-                <th>Date</th>
-                <th>Barème</th>
-                <th>Coefficient</th>
-                <th>Statut</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @forelse ($evaluations as $evaluation)
-                <tr>
-                    <td>{{ $evaluation->titre }}</td>
-                    <td>{{ $evaluation->type }}</td>
-                    <td>
-                        {{ $evaluation->periodeScolaire->nom }}
-                        ({{ $evaluation->periodeScolaire->anneeScolaire->nom }})
-                    </td>
-                    <td>{{ $evaluation->classe->nom }}</td>
-                    <td>{{ $evaluation->matiere->nom }}</td>
-                    <td>{{ $evaluation->date_evaluation->format('d/m/Y') }}</td>
-                    <td>{{ $evaluation->bareme }}</td>
-                    <td>{{ $evaluation->coefficient }}</td>
-                    <td>
-                        @if ($evaluation->statut)
-                            <span class="statut-active">Active</span>
-                        @else
-                            <span class="statut-inactive">Inactive</span>
-                        @endif
-                    </td>
-                    <td>
-                        <div class="actions-table">
-
-                            <a href="{{ route('evaluations.show', $evaluation) }}"
-                               class="bouton bouton-secondaire">
-                                Voir
-                            </a>
-
-                            <a href="{{ route('evaluations.edit', $evaluation) }}"
-                               class="bouton">
-                                Modifier
-                            </a>
-
-                            @if ($evaluation->statut)
-                                <form action="{{ route('evaluations.destroy', $evaluation) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Voulez-vous désactiver cette évaluation ?');">
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="submit" class="bouton bouton-danger">
-                                        Désactiver
-                                    </button>
-                                </form>
-                            @else
-                                <form action="{{ route('evaluations.activer', $evaluation) }}"
-                                      method="POST">
-                                    @csrf
-                                    @method('PATCH')
-
-                                    <button type="submit" class="bouton bouton-success">
-                                        Réactiver
-                                    </button>
-                                </form>
-                            @endif
-
-                        </div>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="10" style="text-align: center;">
-                        Aucune évaluation n'est encore enregistrée.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    <div class="pagination">
-        {{ $evaluations->links() }}
-    </div>
-
+    </section>
 </div>
-
-</body>
-</html>
+@endsection

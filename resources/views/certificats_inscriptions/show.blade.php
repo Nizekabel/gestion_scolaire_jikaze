@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Certificat d'inscription - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Certificat d'inscription - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             margin: 40px;
@@ -53,10 +53,9 @@
             }
         }
     </style>
-</head>
+@endpush
 
-<body>
-
+@section('content')
     <div class="actions">
         <button onclick="window.print()">Imprimer le certificat</button>
 
@@ -143,6 +142,4 @@
         </div>
 
     </div>
-
-</body>
-</html>
+@endsection

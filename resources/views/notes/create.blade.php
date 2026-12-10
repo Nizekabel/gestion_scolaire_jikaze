@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saisie des notes - Institut JIKAZE</title>
+@extends('layouts.app')
 
-    <style>
+@section('title')
+Saisie des notes - Institut JIKAZE
+@endsection
+
+@push('page-styles')
+<style>
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
@@ -201,9 +201,9 @@
 
         .note-impression { display: none; }
     </style>
-</head>
-<body>
+@endpush
 
+@section('content')
 <div class="container">
 
     <div class="entete-impression">
@@ -382,6 +382,4 @@
     </a>
 
 </div>
-
-</body>
-</html>
+@endsection

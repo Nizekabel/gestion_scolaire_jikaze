@@ -1,23 +1,21 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier une inscription - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Modifier une inscription - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Modifier une inscription annuelle</h2>
 
-    <a href="{{ route('inscriptions.index') }}">
+    <a class="btn btn-outline-secondary mb-3" href="{{ route('inscriptions.index') }}">
         Retour à la liste des inscriptions
     </a>
 
     <br><br>
 
     @if($errors->any())
-        <div style="color: red;">
+        <div class="alert alert-danger" role="alert">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
             <ul>
                 @foreach($errors->all() as $erreur)
@@ -30,6 +28,7 @@
     <form
         action="{{ route('inscriptions.update', $inscription->id) }}"
         method="POST"
+        class="card card-body shadow-sm"
     >
         @csrf
         @method('PUT')
@@ -55,9 +54,9 @@
             {{ $inscription->anneeScolaire->nom }}
         </p>
 
-        <label for="classe_id">Nouvelle classe :</label><br>
+        <label class="form-label" for="classe_id">Nouvelle classe :</label>
 
-        <select name="classe_id" id="classe_id" required>
+        <select class="form-select" name="classe_id" id="classe_id" required>
             <option value="">-- Sélectionner une classe --</option>
 
             @foreach($classes as $classe)
@@ -78,9 +77,10 @@
 
         <br><br>
 
-        <label for="date_inscription">Date d'inscription :</label><br>
+        <label class="form-label" for="date_inscription">Date d'inscription :</label>
 
         <input
+            class="form-control"
             type="date"
             name="date_inscription"
             id="date_inscription"
@@ -90,11 +90,9 @@
 
         <br><br>
 
-        <button type="submit">
+        <button class="btn btn-primary" type="submit">
             Enregistrer les modifications
         </button>
 
     </form>
-
-</body>
-</html>
+@endsection

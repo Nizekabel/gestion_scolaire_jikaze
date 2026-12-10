@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enregistrer un paiement - Institut JIKAZE</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title')
+Enregistrer un paiement - Institut JIKAZE
+@endsection
+
+@section('content')
     <h1>Institut JIKAZE</h1>
     <h2>Enregistrer un paiement des frais scolaires</h2>
 
@@ -132,6 +130,4 @@
     <p>
         <a href="{{ route('paiements_frais_scolaires.index') }}">Retour à la liste des paiements</a>
     </p>
-
-</body>
-</html>
+@endsection
