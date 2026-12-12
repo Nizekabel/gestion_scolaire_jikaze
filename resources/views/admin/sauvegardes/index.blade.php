@@ -15,9 +15,15 @@ Sauvegardes MySQL - Institut JIKAZE
             </p>
         </div>
 
-        <form method="POST" action="{{ route('backups.store') }}">
+        <form
+            method="POST"
+            action="{{ route('backups.store') }}"
+            data-manual-backup-form
+        >
             @csrf
-            <button class="btn btn-primary" type="submit">Créer une sauvegarde maintenant</button>
+            <button class="btn btn-primary" type="submit" data-manual-backup-button>
+                Créer une sauvegarde maintenant
+            </button>
         </form>
     </div>
 
@@ -119,4 +125,17 @@ Sauvegardes MySQL - Institut JIKAZE
         </div>
     </section>
 </div>
+
+<script>
+    document.querySelectorAll('[data-manual-backup-form]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            const button = form.querySelector('[data-manual-backup-button]');
+
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Création en cours…';
+            }
+        });
+    });
+</script>
 @endsection

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\SauvegardeBaseService;
 use App\UserRole;
 use Mockery;
+use RuntimeException;
 
 class BackupTest extends CahierCotesTestCase
 {
@@ -45,6 +46,28 @@ class BackupTest extends CahierCotesTestCase
             ->post(route('backups.store'))
             ->assertRedirect(route('backups.index'))
             ->assertSessionHas('success');
+    }
+
+    public function test_manual_backup_failure_is_reported_to_the_administrator(): void
+    {
+        $administrator = User::factory()->create([
+            'role' => UserRole::Administrator,
+        ]);
+
+        $this->mock(SauvegardeBaseService::class)
+            ->shouldReceive('creer')
+            ->once()
+            ->with('manuelle', Mockery::on(fn (User $user): bool => $user->is($administrator)))
+            ->andThrow(new RuntimeException(
+                'La sauvegarde MySQL a échoué : erreur de connexion.'
+            ));
+
+        $this->actingAs($administrator)
+            ->post(route('backups.store'))
+            ->assertRedirect(route('backups.index'))
+            ->assertSessionHasErrors([
+                'backup' => 'La sauvegarde MySQL a échoué : erreur de connexion.',
+            ]);
     }
 
     public function test_restore_requires_explicit_confirmation(): void

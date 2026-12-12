@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ParametreApplication;
 use App\Models\Sauvegarde;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -34,35 +35,28 @@ class SauvegardeBaseService
             'started_at' => now(),
         ]);
 
-        $process = new Process(
-            [
-                $this->executable('mysql_dump', 'mysqldump'),
-                '--host='.$this->mysqlConfig('host'),
-                '--port='.$this->mysqlConfig('port'),
-                '--user='.$this->mysqlConfig('username'),
-                '--single-transaction',
-                '--routines',
-                '--triggers',
-                '--events',
-                $this->mysqlConfig('database'),
-            ],
-            null,
-            [
-                'MYSQL_PWD' => (string) $this->mysqlConfig('password'),
-            ]
-        );
-        $process->setTimeout(config('backup.timeout'));
+        $process = $this->executerMysqldump();
+        $sql = null;
+        $erreur = null;
 
-        $sql = '';
-        $process->run(function (string $type, string $buffer) use (&$sql): void {
-            if ($type === Process::OUT) {
-                $sql .= $buffer;
+        if ($process->isSuccessful()) {
+            $sql = $process->getOutput();
+        } else {
+            $erreur = trim($process->getErrorOutput())
+                ?: trim($process->getOutput())
+                ?: 'Erreur inconnue de mysqldump.';
+
+            try {
+                $sql = $this->creerSauvegardeAvecPdo();
+                $erreur = null;
+            } catch (\Throwable $exception) {
+                $erreur .= ' Fallback PDO : '.$exception->getMessage();
             }
-        });
+        }
 
-        if (! $process->isSuccessful()) {
-            $this->marquerEchec($sauvegarde, $process->getErrorOutput());
-            throw new RuntimeException('La sauvegarde MySQL a échoué.');
+        if ($sql === null || $sql === '') {
+            $this->marquerEchec($sauvegarde, $erreur);
+            throw new RuntimeException('La sauvegarde MySQL a échoué : '.$this->messageErreur($erreur));
         }
 
         File::put($absolutePath, $sql);
@@ -142,6 +136,157 @@ class SauvegardeBaseService
     public function chemin(Sauvegarde $sauvegarde): string
     {
         return Storage::disk('local')->path($sauvegarde->chemin);
+    }
+
+    private function executerMysqldump(): Process
+    {
+        $hosts = [$this->mysqlConfig('host')];
+
+        if (in_array(strtolower($hosts[0]), ['localhost', '127.0.0.1'], true)) {
+            $hosts = ['localhost', '127.0.0.1'];
+        }
+
+        $hosts = array_values(array_unique($hosts));
+        $dernierProcess = null;
+
+        foreach ($hosts as $host) {
+            $process = new Process(
+                [
+                    $this->executable('mysql_dump', 'mysqldump'),
+                    '--protocol=tcp',
+                    '--host='.$host,
+                    '--port='.$this->mysqlConfig('port'),
+                    '--user='.$this->mysqlConfig('username'),
+                    '--single-transaction',
+                    '--routines',
+                    '--triggers',
+                    '--events',
+                    $this->mysqlConfig('database'),
+                ],
+                null,
+                [
+                    'MYSQL_PWD' => (string) $this->mysqlConfig('password'),
+                ]
+            );
+            $process->setTimeout(config('backup.timeout'));
+            $process->run();
+            $dernierProcess = $process;
+
+            if ($process->isSuccessful()) {
+                return $process;
+            }
+        }
+
+        return $dernierProcess ?? throw new RuntimeException(
+            'Aucune configuration de connexion MySQL n’a pu être utilisée.'
+        );
+    }
+
+    private function messageErreur(string $erreur): string
+    {
+        $erreur = preg_replace('/\s+/', ' ', trim($erreur)) ?? 'Erreur inconnue';
+
+        return mb_substr($erreur, 0, 500);
+    }
+
+    private function creerSauvegardeAvecPdo(): string
+    {
+        $connection = DB::connection('mysql');
+        $pdo = $connection->getPdo();
+        $sql = [
+            'SET FOREIGN_KEY_CHECKS=0;',
+            'SET UNIQUE_CHECKS=0;',
+            'SET SQL_MODE="NO_AUTO_VALUE_ON_ZERO";',
+        ];
+
+        $tables = $connection->select('SHOW FULL TABLES');
+
+        foreach ($tables as $row) {
+            $values = array_values((array) $row);
+            $nomTable = (string) $values[0];
+            $typeTable = strtoupper((string) ($values[1] ?? 'BASE TABLE'));
+            $nomTableSql = '`'.str_replace('`', '``', $nomTable).'`';
+
+            if ($typeTable === 'VIEW') {
+                $creation = $connection->selectOne(
+                    'SHOW CREATE VIEW '.$nomTableSql
+                );
+                $createSql = $creation->{'Create View'} ?? null;
+
+                if (is_string($createSql)) {
+                    $sql[] = 'DROP VIEW IF EXISTS '.$nomTableSql.';';
+                    $sql[] = $createSql.';';
+                }
+
+                continue;
+            }
+
+            $creation = $connection->selectOne(
+                'SHOW CREATE TABLE '.$nomTableSql
+            );
+            $createSql = $creation->{'Create Table'} ?? null;
+
+            if (! is_string($createSql)) {
+                throw new RuntimeException("Impossible de lire la structure de la table {$nomTable}.");
+            }
+
+            $sql[] = 'DROP TABLE IF EXISTS '.$nomTableSql.';';
+            $sql[] = $createSql.';';
+
+            $rows = $connection->select('SELECT * FROM '.$nomTableSql);
+
+            foreach (array_chunk($rows, 500) as $batch) {
+                $columns = array_keys((array) $batch[0]);
+                $columnsSql = implode(', ', array_map(
+                    fn (string $column): string => '`'.str_replace('`', '``', $column).'`',
+                    $columns
+                ));
+                $valuesSql = [];
+
+                foreach ($batch as $row) {
+                    $rowValues = [];
+
+                    foreach ($columns as $column) {
+                        $value = (array) $row;
+                        $rowValues[] = $this->sqlValue($pdo, $value[$column] ?? null);
+                    }
+
+                    $valuesSql[] = '('.implode(', ', $rowValues).')';
+                }
+
+                $sql[] = 'INSERT INTO '.$nomTableSql.' ('.$columnsSql.') VALUES '.implode(', ', $valuesSql).';';
+            }
+        }
+
+        $sql[] = 'SET FOREIGN_KEY_CHECKS=1;';
+        $sql[] = 'SET UNIQUE_CHECKS=1;';
+
+        return implode("\n", $sql)."\n";
+    }
+
+    private function sqlValue(\PDO $pdo, mixed $value): string
+    {
+        if ($value === null) {
+            return 'NULL';
+        }
+
+        if (is_int($value) || is_float($value)) {
+            return (string) $value;
+        }
+
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+
+        if (is_resource($value)) {
+            $value = stream_get_contents($value);
+        }
+
+        if (is_string($value)) {
+            return $pdo->quote($value);
+        }
+
+        return $pdo->quote((string) $value);
     }
 
     private function appliquerRetention(): void
