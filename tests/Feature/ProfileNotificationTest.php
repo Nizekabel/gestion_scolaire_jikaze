@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Notifications\RoleNotification;
 use App\UserRole;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileNotificationTest extends CahierCotesTestCase
 {
@@ -64,6 +66,62 @@ class ProfileNotificationTest extends CahierCotesTestCase
             ->assertRedirect(route('profile.edit'));
 
         $this->assertSame(UserRole::Teacher, $teacher->fresh()->role);
+    }
+
+    public function test_staff_user_can_upload_a_profile_photo(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create([
+            'role' => UserRole::Secretary,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('profile.avatar.update'), [
+                'avatar' => UploadedFile::fake()->image('profil.jpg', 400, 400),
+            ])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('success');
+
+        $avatarPath = $user->fresh()->avatar_path;
+        $this->assertNotNull($avatarPath);
+        Storage::disk('public')->assertExists($avatarPath);
+    }
+
+    public function test_student_can_upload_a_profile_photo(): void
+    {
+        Storage::fake('public');
+        $student = User::factory()->create([
+            'role' => UserRole::Student,
+        ]);
+
+        $this->actingAs($student)
+            ->put(route('eleve.avatar.update'), [
+                'avatar' => UploadedFile::fake()->image('eleve.png', 300, 300),
+            ])
+            ->assertRedirect(route('eleve.profile'))
+            ->assertSessionHas('success');
+
+        $avatarPath = $student->fresh()->avatar_path;
+        $this->assertNotNull($avatarPath);
+        Storage::disk('public')->assertExists($avatarPath);
+    }
+
+    public function test_profile_photo_must_be_a_supported_image(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create([
+            'role' => UserRole::Teacher,
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('profile.edit'))
+            ->put(route('profile.avatar.update'), [
+                'avatar' => UploadedFile::fake()->create('profil.txt', 100, 'text/plain'),
+            ])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasErrors('avatar');
+
+        $this->assertNull($user->fresh()->avatar_path);
     }
 
     public function test_notifications_are_isolated_to_the_authenticated_user(): void

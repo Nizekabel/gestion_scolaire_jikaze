@@ -127,6 +127,22 @@
     text-align: center;
 }
 
+.bulletin-student-photo {
+    width: 100%;
+    height: 5rem;
+    object-fit: cover;
+    object-position: center;
+}
+
+.bulletin-results td,
+.bulletin-results thead th:not(:first-child),
+.bulletin-results tbody th:not([scope="row"]),
+.bulletin-results tfoot td,
+.bulletin-results .bulletin-maximum-row th:not([scope="row"]),
+.bulletin-general-table td {
+    text-align: center;
+}
+
 .bulletin-signature-line {
     display: block;
     width: min(100%, 15rem);
@@ -298,6 +314,10 @@
         min-height: 20mm;
         padding: 1mm;
         font-size: 4.5pt;
+    }
+
+    .bulletin-student-photo {
+        height: 20mm;
     }
 
     .bulletin-identity {

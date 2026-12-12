@@ -56,7 +56,7 @@
                     aria-label="Activer le thème sombre"
                     aria-pressed="false"
                 >
-                    Thème sombre
+                    <span class="topbar-action-label">Thème sombre</span>
                 </button>
                 @auth
                     @if (! auth()->user()->hasRole(\App\UserRole::Student))
@@ -65,7 +65,7 @@
                             href="{{ route('notifications.index') }}"
                             aria-label="Notifications"
                         >
-                            Notifications
+                            <span class="topbar-action-label">Notifications</span>
                             @if (auth()->user()->unreadNotifications()->count() > 0)
                                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
                                     {{ auth()->user()->unreadNotifications()->count() }}
@@ -78,7 +78,7 @@
                             href="{{ route('eleve.notifications') }}"
                             aria-label="Notifications"
                         >
-                            Notifications
+                            <span class="topbar-action-label">Notifications</span>
                             @if (auth()->user()->unreadNotifications()->count() > 0)
                                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
                                     {{ auth()->user()->unreadNotifications()->count() }}
@@ -86,14 +86,27 @@
                             @endif
                         </a>
                     @endif
-                    <span class="app-user d-none d-md-inline">{{ auth()->user()->name }}</span>
+                        @if (auth()->user()->avatarUrl())
+                            <img
+                                class="app-user-avatar"
+                                src="{{ auth()->user()->avatarUrl() }}"
+                                alt="Photo de {{ auth()->user()->name }}"
+                            >
+                        @else
+                            <span class="app-user-avatar app-user-avatar-fallback" aria-hidden="true">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </span>
+                        @endif
+                        <span class="app-user d-none d-md-inline">{{ auth()->user()->name }}</span>
                     <form
                         method="POST"
                         action="{{ route('deconnexion') }}"
                         class="m-0"
                     >
                         @csrf
-                        <button class="btn btn-sm btn-outline-light" type="submit">Déconnexion</button>
+                        <button class="btn btn-sm btn-outline-light" type="submit">
+                            <span class="topbar-action-label">Déconnexion</span>
+                        </button>
                     </form>
                 @else
                     <a class="btn btn-sm btn-outline-light" href="{{ route('connexion') }}">Connexion</a>

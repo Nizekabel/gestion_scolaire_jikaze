@@ -79,6 +79,7 @@ class BulletinController extends Controller
             404
         );
 
+        $inscription->load('eleve.user');
         $classe->load(['niveau.matieres', 'option.matieres', 'option.section']);
         $matieres = collect();
 

@@ -61,7 +61,15 @@
                         </p>
                     </div>
                     <div class="bulletin-seal-space" aria-label="Espace réservé au sceau officiel">
-                        Espace réservé au sceau
+                        @if ($avatarUrl = $inscription->eleve->user?->avatarUrl())
+                            <img
+                                class="bulletin-student-photo"
+                                src="{{ $avatarUrl }}"
+                                alt="Photo de {{ $bulletin['nomComplet'] }}"
+                            >
+                        @else
+                            Espace réservé au sceau
+                        @endif
                     </div>
                 </div>
             </header>

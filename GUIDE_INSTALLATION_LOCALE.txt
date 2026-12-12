@@ -47,6 +47,7 @@ La copie doit inclure notamment :
 - resources/
 - routes/
 - storage/
+- storage/app/public/ (photos de profil et fichiers téléversés)
 - vendor/
 - artisan
 - composer.json
@@ -129,6 +130,14 @@ Les dossiers suivants doivent accepter l'ecriture par Apache/PHP :
 Sous Windows/XAMPP, verifier que les utilisateurs autorises peuvent modifier
 les fichiers et dossiers. La base MySQL n'a pas besoin d'etre dans le dossier
 du projet.
+
+Apres la copie, recreer le lien public utilise pour afficher les photos et
+les fichiers televerses :
+
+php artisan storage:link --no-interaction
+
+Ne pas compter sur le lien public/storage copie depuis l'ancienne machine :
+il peut encore pointer vers son ancien dossier storage/app/public.
 
 
 7. LANCER L'APPLICATION

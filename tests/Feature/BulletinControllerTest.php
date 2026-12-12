@@ -14,6 +14,7 @@ use App\Models\Option;
 use App\Models\PeriodeScolaire;
 use App\Models\Section;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 class BulletinControllerTest extends CahierCotesTestCase
 {
@@ -185,6 +186,27 @@ class BulletinControllerTest extends CahierCotesTestCase
             ->assertSee('Nom et signature du préfet des études ou du chef d’établissement')
             ->assertSee('Sceau officiel de l’Institut JIKAZE')
             ->assertSee('INSTITUT JIKAZE – Kiwanja, quartier Buturande');
+    }
+
+    public function test_bulletin_displays_the_student_profile_photo_in_the_seal_space(): void
+    {
+        Storage::fake('public');
+        $data = $this->creerStructure();
+
+        User::factory()->create([
+            'eleve_id' => $data['inscription']->eleve_id,
+            'avatar_path' => 'avatars/eleve-test.jpg',
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('bulletins.show', [
+                $data['annee'],
+                $data['classe'],
+                $data['inscription'],
+            ]))
+            ->assertOk()
+            ->assertSee('bulletin-student-photo')
+            ->assertSee('/storage/avatars/eleve-test.jpg', false);
     }
 
     public function test_bulletin_applies_the_subject_conversion_on_ten(): void

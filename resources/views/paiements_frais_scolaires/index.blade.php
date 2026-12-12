@@ -4,9 +4,13 @@
 Paiements des frais scolaires - Institut JIKAZE
 @endsection
 
+@push('page-styles')
+    <link href="{{ asset('css/accounting.css') }}" rel="stylesheet">
+@endpush
+
 @section('content')
-<div class="container-fluid py-2">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="container-fluid py-2 accounting-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 accounting-page-header accounting-actions">
         <div>
             <p class="text-uppercase small fw-bold text-primary mb-1">Finances</p>
             <h1 class="h2 mb-0">Paiements des frais scolaires</h1>
@@ -22,7 +26,7 @@ Paiements des frais scolaires - Institut JIKAZE
         <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
     @endif
 
-    <section class="card border-0 shadow-sm mb-4" aria-labelledby="filtres-paiements">
+    <section class="card accounting-panel accounting-form-card mb-4" aria-labelledby="filtres-paiements">
         <div class="card-header bg-white border-0 pt-4 px-4">
             <h2 class="h5 mb-0" id="filtres-paiements">Recherche et filtres financiers</h2>
         </div>
@@ -106,7 +110,7 @@ Paiements des frais scolaires - Institut JIKAZE
         </div>
     </section>
 
-    <section class="card border-0 shadow-sm" aria-labelledby="liste-paiements">
+    <section class="card accounting-panel accounting-table-card" aria-labelledby="liste-paiements">
         <div class="card-header bg-white border-0 pt-4 px-4">
             <h2 class="h5 mb-0" id="liste-paiements">Historique des paiements</h2>
         </div>

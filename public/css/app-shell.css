@@ -63,6 +63,42 @@ body {
     font-size: .9rem;
 }
 
+.app-user-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 2.25rem;
+    border: 2px solid rgb(255 255 255 / 65%);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.app-user-avatar-fallback,
+.profile-avatar-fallback {
+    display: inline-grid;
+    place-items: center;
+    background: #eaf3f7;
+    color: var(--app-navy);
+    font-weight: 800;
+}
+
+.app-user-avatar-fallback {
+    background: rgb(255 255 255 / 18%);
+    color: #fff;
+}
+
+.profile-avatar {
+    width: 7rem;
+    height: 7rem;
+    flex: 0 0 7rem;
+    border: 3px solid var(--app-border);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-avatar-fallback {
+    font-size: 2.25rem;
+}
+
 .app-sidebar {
     --bs-offcanvas-width: min(17rem, 86vw);
     background: var(--app-surface);
@@ -145,6 +181,38 @@ body {
     margin: 0 auto;
     padding: 1.5rem clamp(1rem, 2.3vw, 2.25rem);
     overflow-x: auto;
+}
+
+.app-content .container-fluid {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.app-content dl.row {
+    --bs-gutter-y: .75rem;
+}
+
+.app-content dl.row dt,
+.app-content dl.row dd {
+    margin-bottom: 0;
+    padding-top: .35rem;
+    padding-bottom: .35rem;
+}
+
+.app-content dl.row dt {
+    color: #43566a;
+    font-weight: 650;
+}
+
+.app-content dl.row dd {
+    overflow-wrap: anywhere;
+}
+
+.app-content .card,
+.app-content .list-group,
+.app-content .table-responsive {
+    min-width: 0;
 }
 
 @media screen {
@@ -436,6 +504,45 @@ body {
 }
 
 @media (max-width: 575.98px) {
+    .app-topbar .topbar-action-label {
+        display: none;
+    }
+
+    .app-topbar [data-theme-toggle] {
+        width: 2.15rem;
+        min-width: 2.15rem;
+        height: 2.15rem;
+        padding: 0;
+        font-size: 0;
+    }
+
+    .app-topbar [data-theme-toggle]::before {
+        content: "\25D0";
+        font-size: .95rem;
+    }
+
+    .app-topbar .btn-outline-light {
+        white-space: nowrap;
+    }
+
+    .app-topbar form,
+    .app-topbar form .btn {
+        min-width: 0;
+    }
+
+    .app-content dl.row dt {
+        margin-bottom: -.25rem;
+    }
+
+    .app-content dl.row dd {
+        margin-bottom: .35rem;
+    }
+
+    .app-content dl.row dt,
+    .app-content dl.row dd {
+        padding-inline: .75rem;
+    }
+
     .app-brand-mark {
         width: 2.3rem;
         height: 2.3rem;

@@ -63,6 +63,8 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profil/mot-de-passe', [ProfileController::class, 'updatePassword'])
             ->name('profile.password.update');
+        Route::put('/profil/photo', [ProfileController::class, 'updateAvatar'])
+            ->name('profile.avatar.update');
 
         Route::get('/notifications', [NotificationController::class, 'index'])
             ->name('notifications.index');
@@ -89,6 +91,8 @@ Route::middleware(['auth', 'role:student'])
 
         Route::put('/mot-de-passe', [ElevePortalController::class, 'updatePassword'])
             ->name('password.update');
+        Route::put('/photo-profil', [ElevePortalController::class, 'updateAvatar'])
+            ->name('avatar.update');
 
         Route::middleware('password.changed')->group(function (): void {
             Route::get('/', [ElevePortalController::class, 'dashboard'])

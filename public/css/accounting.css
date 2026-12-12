@@ -1,0 +1,128 @@
+.accounting-page {
+    width: 100%;
+}
+
+.accounting-page-header {
+    margin-bottom: 1.25rem;
+}
+
+.accounting-page-header h1 {
+    margin: 0;
+}
+
+.accounting-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.accounting-kpi {
+    min-height: 7.25rem;
+    border: 1px solid var(--app-border, #e4eaf0);
+    border-radius: .85rem;
+    background: #fff;
+    box-shadow: 0 .35rem 1.15rem rgb(18 60 90 / 7%);
+}
+
+.accounting-kpi .card-body {
+    display: flex;
+    min-height: 7.25rem;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.1rem;
+}
+
+.accounting-kpi-label {
+    color: var(--app-muted, #748397);
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.accounting-kpi-value {
+    color: var(--app-navy, #123c5a);
+    font-size: clamp(1.15rem, 1.5vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.accounting-kpi-count .accounting-kpi-value {
+    font-size: 1.75rem;
+}
+
+.accounting-panel {
+    border: 1px solid var(--app-border, #e4eaf0);
+    border-radius: .85rem;
+    background: #fff;
+    box-shadow: 0 .35rem 1.15rem rgb(18 60 90 / 7%);
+}
+
+.accounting-panel .card-header {
+    border-bottom: 1px solid var(--app-border, #e4eaf0);
+    background: #fff;
+    border-radius: .85rem .85rem 0 0;
+}
+
+.accounting-actions .btn {
+    min-height: 2.55rem;
+}
+
+.accounting-form-card .card-body,
+.accounting-table-card .card-body {
+    padding: 1.25rem;
+}
+
+.accounting-table-card .table-responsive {
+    border-radius: .85rem;
+}
+
+.accounting-table-card .table {
+    margin: 0;
+}
+
+.accounting-table-card th,
+.accounting-table-card td {
+    padding: .8rem 1rem;
+    vertical-align: middle;
+}
+
+.accounting-table-card tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.accounting-operation {
+    padding: .85rem 1rem;
+}
+
+.accounting-operation + .accounting-operation {
+    border-top: 1px solid var(--app-border, #e4eaf0);
+}
+
+@media (max-width: 1199.98px) {
+    .accounting-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .accounting-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .accounting-kpi,
+    .accounting-kpi .card-body {
+        min-height: 6.25rem;
+    }
+
+    .accounting-actions {
+        width: 100%;
+    }
+
+    .accounting-actions .btn {
+        width: 100%;
+    }
+
+    .accounting-table-card th,
+    .accounting-table-card td {
+        padding: .65rem .75rem;
+    }
+}

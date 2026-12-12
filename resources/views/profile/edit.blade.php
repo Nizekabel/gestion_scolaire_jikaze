@@ -25,6 +25,40 @@ Mon profil - Institut JIKAZE
     @endif
 
     <div class="row g-4">
+        <div class="col-12">
+            <section class="card border-0 shadow-sm">
+                <div class="card-body p-4 d-flex flex-wrap align-items-center gap-4">
+                    @if ($user->avatarUrl())
+                        <img class="profile-avatar" src="{{ $user->avatarUrl() }}" alt="Photo de {{ $user->name }}">
+                    @else
+                        <span class="profile-avatar profile-avatar-fallback" aria-hidden="true">
+                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                        </span>
+                    @endif
+                    <form
+                        class="flex-grow-1"
+                        method="POST"
+                        action="{{ route('profile.avatar.update') }}"
+                        enctype="multipart/form-data"
+                    >
+                        @csrf
+                        @method('PUT')
+                        <label class="form-label fw-semibold" for="staff-avatar">Photo de profil</label>
+                        <input
+                            class="form-control"
+                            id="staff-avatar"
+                            name="avatar"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            required
+                        >
+                        <div class="form-text">JPEG, PNG ou WebP, 2 Mo maximum.</div>
+                        <button class="btn btn-outline-primary mt-3" type="submit">Téléverser la photo</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
         <div class="col-12 col-xl-7">
             <section class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 pt-4 px-4">

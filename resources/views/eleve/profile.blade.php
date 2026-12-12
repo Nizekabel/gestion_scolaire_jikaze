@@ -12,6 +12,50 @@ Mon profil - Institut JIKAZE
         <p class="text-secondary mb-0">Vos informations personnelles et scolaires.</p>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
+            @foreach ($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4 d-flex flex-wrap align-items-center gap-4">
+            @if ($user->avatarUrl())
+                <img class="profile-avatar" src="{{ $user->avatarUrl() }}" alt="Photo de {{ $eleve->prenom }}">
+            @else
+                <span class="profile-avatar profile-avatar-fallback" aria-hidden="true">
+                    {{ strtoupper(substr($eleve->prenom ?: $eleve->nom, 0, 1)) }}
+                </span>
+            @endif
+            <form
+                class="flex-grow-1"
+                method="POST"
+                action="{{ route('eleve.avatar.update') }}"
+                enctype="multipart/form-data"
+            >
+                @csrf
+                @method('PUT')
+                <label class="form-label fw-semibold" for="student-avatar">Photo de profil</label>
+                <input
+                    class="form-control"
+                    id="student-avatar"
+                    name="avatar"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                >
+                <div class="form-text">JPEG, PNG ou WebP, 2 Mo maximum.</div>
+                <button class="btn btn-outline-primary mt-3" type="submit">Téléverser la photo</button>
+            </form>
+        </div>
+    </section>
+
     <section class="card border-0 shadow-sm">
         <div class="card-header bg-white border-0 pt-4 px-4">
             <h2 class="h5 mb-0">Informations personnelles</h2>

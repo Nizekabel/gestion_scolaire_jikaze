@@ -34,6 +34,7 @@ abstract class CahierCotesTestCase extends TestCase
             '2026_12_10_124627_create_sauvegardes_table.php',
             '2026_12_10_134039_create_notifications_table.php',
             '2026_12_10_134416_create_parametres_application_table.php',
+            '2026_12_12_054924_add_avatar_path_to_users_table.php',
             '2026_12_08_112128_create_sections_table.php',
             '2026_12_08_112142_create_options_table.php',
             '2026_12_08_112152_create_niveaux_table.php',

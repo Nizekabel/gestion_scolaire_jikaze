@@ -98,6 +98,16 @@ body.public-layout {
     box-shadow: 0 .35rem 1.1rem rgb(30 55 80 / 5%);
 }
 
+.public-main > .container {
+    min-height: clamp(28rem, calc(100vh - 13rem), 42rem);
+    display: grid;
+    align-items: center;
+}
+
+.public-main .public-card {
+    height: auto;
+}
+
 .timeline-marker {
     display: inline-flex;
     min-width: 4.5rem;
@@ -164,6 +174,15 @@ body.public-layout {
 }
 
 @media (max-width: 575.98px) {
+    .public-main > .container {
+        min-height: auto;
+        padding-block: 1.5rem !important;
+    }
+
+    .public-main .card-body {
+        padding: 1.25rem !important;
+    }
+
     .public-carousel-image {
         height: 34rem;
         object-position: 52% center;

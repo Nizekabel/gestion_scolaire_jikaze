@@ -6,6 +6,7 @@ use App\Models\User;
 use App\UserRole;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class RoleAccessTest extends CahierCotesTestCase
 {
@@ -101,6 +102,45 @@ class RoleAccessTest extends CahierCotesTestCase
                 ->get($url)
                 ->assertForbidden();
         }
+    }
+
+    /**
+     * @return array<string, array{UserRole, string, bool, bool}>
+     */
+    public static function forbiddenPageDestinations(): array
+    {
+        return [
+            'prefect space' => [UserRole::Prefect, 'prefect.dashboard', false, true],
+            'secretary space' => [UserRole::Secretary, 'secretary.dashboard', false, true],
+            'accounting space' => [UserRole::Accountant, 'finance.dashboard', false, true],
+            'teacher space' => [UserRole::Teacher, 'teacher.dashboard', false, true],
+            'student space' => [UserRole::Student, 'eleve.dashboard', false, true],
+            'student password update' => [UserRole::Student, 'eleve.password.edit', true, true],
+            'inactive account' => [UserRole::Accountant, 'accueil', false, false],
+        ];
+    }
+
+    #[DataProvider('forbiddenPageDestinations')]
+    public function test_forbidden_page_offers_a_safe_role_appropriate_redirect(
+        UserRole $role,
+        string $destinationRoute,
+        bool $mustChangePassword,
+        bool $isActive
+    ): void {
+        $user = User::factory()->create([
+            'role' => $role,
+            'must_change_password' => $mustChangePassword,
+            'is_active' => $isActive,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertForbidden()
+            ->assertSee('Accès refusé')
+            ->assertSee('403')
+            ->assertSee(route($destinationRoute))
+            ->assertSee('Changer de compte')
+            ->assertSee(route('deconnexion'));
     }
 
     public function test_school_roles_can_access_school_modules(): void

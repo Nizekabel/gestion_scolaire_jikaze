@@ -10,6 +10,7 @@ use App\Services\JournalActiviteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ElevePortalController extends Controller
@@ -152,6 +153,33 @@ class ElevePortalController extends Controller
         return redirect()
             ->route('eleve.dashboard')
             ->with('success', 'Votre code personnel a été modifié avec succès.');
+    }
+
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'avatar' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'dimensions:max_width=2000,max_height=2000',
+                'max:2048',
+            ],
+        ]);
+
+        $user = $request->user();
+        $oldAvatarPath = $user->avatar_path;
+        $avatarPath = $data['avatar']->store('avatars', 'public');
+
+        $user->update(['avatar_path' => $avatarPath]);
+
+        if ($oldAvatarPath && $oldAvatarPath !== $avatarPath) {
+            Storage::disk('public')->delete($oldAvatarPath);
+        }
+
+        return redirect()
+            ->route('eleve.profile')
+            ->with('success', 'Votre photo de profil a été mise à jour.');
     }
 
     private function eleveCourant(Request $request): Eleve

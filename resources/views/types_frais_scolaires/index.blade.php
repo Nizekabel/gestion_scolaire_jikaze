@@ -4,9 +4,19 @@
 Types de frais scolaires - Institut JIKAZE
 @endsection
 
+@push('page-styles')
+    <link href="{{ asset('css/accounting.css') }}" rel="stylesheet">
+@endpush
+
 @section('content')
-    <h1>Institut JIKAZE</h1>
-    <h2>Gestion des types de frais scolaires</h2>
+<div class="container-fluid py-2 accounting-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 accounting-page-header accounting-actions">
+        <div>
+            <p class="text-uppercase small fw-bold text-primary mb-1">Finances</p>
+            <h1 class="h2 mb-0">Types de frais scolaires</h1>
+        </div>
+        <a class="btn btn-primary" href="{{ route('types_frais_scolaires.create') }}">Ajouter un type de frais</a>
+    </div>
 
     @if(session('success'))
         <div class="alert alert-success" role="status">
@@ -14,13 +24,7 @@ Types de frais scolaires - Institut JIKAZE
         </div>
     @endif
 
-    <p>
-        <a class="btn btn-primary mb-3" href="{{ route('types_frais_scolaires.create') }}">
-            Ajouter un type de frais
-        </a>
-    </p>
-
-    <div class="card border-0 shadow-sm">
+    <div class="card accounting-panel accounting-table-card">
         <div class="table-responsive">
     <table class="table table-striped table-hover align-middle mb-0">
         <thead>
@@ -83,4 +87,5 @@ Types de frais scolaires - Institut JIKAZE
     <div>
         {{ $typesFrais->links() }}
     </div>
+</div>
 @endsection
