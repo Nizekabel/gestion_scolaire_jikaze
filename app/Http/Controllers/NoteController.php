@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Classe;
 use App\Models\Evaluation;
 use App\Models\Inscription;
+use App\Models\Matiere;
 use App\Models\Note;
 use App\Models\User;
 use App\Notifications\RoleNotification;
@@ -20,13 +21,14 @@ class NoteController extends Controller
     // Afficher les évaluations disponibles pour la saisie des notes
     public function index(Request $request): View
     {
+        $isTeacher = $request->user()->hasRole(UserRole::Teacher);
         $query = Evaluation::with([
             'periodeScolaire.anneeScolaire',
             'classe',
             'matiere',
         ]);
 
-        if ($request->user()->hasRole(UserRole::Teacher)) {
+        if ($isTeacher) {
             $query->whereExists(function ($affectations): void {
                 $affectations->selectRaw('1')
                     ->from('affectations_enseignants')
@@ -40,18 +42,28 @@ class NoteController extends Controller
             $query->where('classe_id', $request->input('classe_id'));
         }
 
+        if ($request->filled('matiere_id')) {
+            $query->where('matiere_id', $request->input('matiere_id'));
+        }
+
         $evaluations = $query
             ->orderByDesc('date_evaluation')
             ->paginate(15)
             ->withQueryString();
         $classes = Classe::query()
-            ->when($request->user()->hasRole(UserRole::Teacher), fn ($query) => $query
+            ->when($isTeacher, fn ($query) => $query
+                ->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
+                    ->where('user_id', $request->user()->id)))
+            ->orderBy('nom')
+            ->get();
+        $matieres = Matiere::query()
+            ->when($isTeacher, fn ($query) => $query
                 ->whereHas('affectationsEnseignants', fn ($affectations) => $affectations
                     ->where('user_id', $request->user()->id)))
             ->orderBy('nom')
             ->get();
 
-        return view('notes.index', compact('evaluations', 'classes'));
+        return view('notes.index', compact('evaluations', 'classes', 'matieres'));
     }
 
     // Afficher les élèves d'une évaluation et les notes déjà enregistrées

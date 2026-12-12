@@ -24,7 +24,6 @@ class TeacherPortalController extends Controller
             ->where('statut', true)
             ->first();
         $classeIds = $affectations->pluck('classe_id')->unique()->values();
-        $matiereIds = $affectations->pluck('matiere_id')->unique()->values();
         $inscriptions = $anneeActive && $classeIds->isNotEmpty()
             ? Inscription::query()
                 ->with('eleve')
@@ -33,22 +32,19 @@ class TeacherPortalController extends Controller
                 ->where('statut', 'active')
                 ->get()
             : collect();
-        $evaluations = $anneeActive && $classeIds->isNotEmpty() && $matiereIds->isNotEmpty()
+        $evaluations = $anneeActive && $affectations->isNotEmpty()
             ? Evaluation::query()
                 ->with(['classe', 'matiere', 'periodeScolaire'])
                 ->where('statut', true)
-                ->whereIn('classe_id', $classeIds)
-                ->whereIn('matiere_id', $matiereIds)
                 ->whereHas('periodeScolaire', fn ($periodes) => $periodes
                     ->where('annee_scolaire_id', $anneeActive->id))
                 ->whereHas('classe.affectationsEnseignants', fn ($affectationsQuery) => $affectationsQuery
-                    ->where('user_id', $user->id))
+                    ->where('user_id', $user->id)
+                    ->whereColumn(
+                        'affectations_enseignants.matiere_id',
+                        'evaluations.matiere_id'
+                    ))
                 ->get()
-                ->filter(fn (Evaluation $evaluation): bool => $user->estAffecteA(
-                    $evaluation->classe_id,
-                    $evaluation->matiere_id
-                ))
-                ->values()
             : collect();
         $inscriptionsParClasse = $inscriptions->groupBy('classe_id');
         $notesParEvaluation = $evaluations->isEmpty()
@@ -84,13 +80,12 @@ class TeacherPortalController extends Controller
             : 0.0;
         $dernieresSaisies = Note::query()
             ->with(['evaluation.classe', 'evaluation.matiere', 'inscription.eleve'])
-            ->whereHas('evaluation', function ($evaluationsQuery) use ($user, $classeIds, $matiereIds): void {
-                $evaluationsQuery
-                    ->whereIn('classe_id', $classeIds)
-                    ->whereIn('matiere_id', $matiereIds)
-                    ->whereHas('classe.affectationsEnseignants', fn ($affectations) => $affectations
-                        ->where('user_id', $user->id));
-            })
+            ->whereHas('evaluation.classe.affectationsEnseignants', fn ($affectations) => $affectations
+                ->where('user_id', $user->id)
+                ->whereColumn(
+                    'affectations_enseignants.matiere_id',
+                    'evaluations.matiere_id'
+                ))
             ->latest('updated_at')
             ->limit(8)
             ->get();

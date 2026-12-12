@@ -85,13 +85,27 @@ Saisie des notes - Institut JIKAZE
     </p>
 
     <form method="GET" action="{{ route('notes.index') }}" class="row g-3 align-items-end mb-4">
-        <div class="col-12 col-md-8">
+        <div class="col-12 col-md-5">
             <label class="form-label fw-semibold" for="classe_id">Classe</label>
             <select class="form-select" name="classe_id" id="classe_id">
                 <option value="">Toutes les classes</option>
                 @foreach ($classes as $classe)
                     <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
                         {{ $classe->nom }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-12 col-md-5">
+            <label class="form-label fw-semibold" for="matiere_id">Matière</label>
+            <select class="form-select" name="matiere_id" id="matiere_id">
+                <option value="">Toutes les matières</option>
+                @foreach ($matieres as $matiere)
+                    <option
+                        value="{{ $matiere->id }}"
+                        @selected(request('matiere_id') == $matiere->id)
+                    >
+                        {{ $matiere->nom }}
                     </option>
                 @endforeach
             </select>

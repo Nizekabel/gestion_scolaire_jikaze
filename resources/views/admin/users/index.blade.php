@@ -115,6 +115,14 @@ Gestion des utilisateurs - Institut JIKAZE
                                         <a class="btn btn-sm btn-outline-secondary" href="{{ route('users.edit', $user) }}">
                                             Modifier
                                         </a>
+                                        @if ($user->role === \App\UserRole::Teacher)
+                                            <a
+                                                class="btn btn-sm btn-outline-primary"
+                                                href="{{ route('users.edit', $user) }}#affectations-enseignant"
+                                            >
+                                                Affecter les cours et classes
+                                            </a>
+                                        @endif
                                         <form
                                             method="POST"
                                             action="{{ route('users.status.update', $user) }}"

@@ -66,6 +66,56 @@ class TeacherAssignmentTest extends CahierCotesTestCase
             ->assertSee('15,00');
     }
 
+    public function test_teacher_dashboard_hides_notes_for_unassigned_class_and_subject_pairs(): void
+    {
+        $teacher = User::factory()->create([
+            'role' => UserRole::Teacher,
+        ]);
+        [$classA, $subjectA] = $this->createAssignedPair();
+        [$classB, $subjectB] = $this->createAssignedPair('Autre');
+        AffectationEnseignant::create([
+            'user_id' => $teacher->id,
+            'classe_id' => $classA->id,
+            'matiere_id' => $subjectA->id,
+        ]);
+        AffectationEnseignant::create([
+            'user_id' => $teacher->id,
+            'classe_id' => $classB->id,
+            'matiere_id' => $subjectB->id,
+        ]);
+        [$year, $period] = $this->createPeriod();
+        $student = Eleve::create([
+            'nom' => 'Kabeya',
+            'prenom' => 'Élève',
+            'sexe' => 'M',
+            'classe_id' => $classA->id,
+            'statut' => true,
+        ]);
+        $inscription = Inscription::create([
+            'eleve_id' => $student->id,
+            'classe_id' => $classA->id,
+            'annee_scolaire_id' => $year->id,
+            'date_inscription' => '2026-09-01',
+            'statut' => 'active',
+        ]);
+        $evaluationNonAffectee = $this->createEvaluation(
+            $year,
+            $period,
+            $classA,
+            $subjectB
+        );
+        Note::create([
+            'evaluation_id' => $evaluationNonAffectee->id,
+            'inscription_id' => $inscription->id,
+            'note' => 17,
+        ]);
+
+        $this->actingAs($teacher)
+            ->get(route('teacher.dashboard'))
+            ->assertOk()
+            ->assertDontSee($evaluationNonAffectee->titre);
+    }
+
     public function test_teacher_can_create_evaluation_only_for_an_assigned_pair(): void
     {
         $teacher = User::factory()->create([
@@ -173,6 +223,88 @@ class TeacherAssignmentTest extends CahierCotesTestCase
             'user_id' => $teacher->id,
             'classe_id' => $classe->id,
             'matiere_id' => $matiere->id,
+        ]);
+    }
+
+    public function test_teacher_assignment_form_limits_subjects_to_the_selected_class(): void
+    {
+        $administrator = User::factory()->create([
+            'role' => UserRole::Administrator,
+        ]);
+        $teacher = User::factory()->create([
+            'role' => UserRole::Teacher,
+        ]);
+        [$classe, $matiere] = $this->createAssignedPair();
+        $this->createAssignedPair('Autre');
+
+        $this->actingAs($administrator)
+            ->get(route('users.edit', $teacher))
+            ->assertOk()
+            ->assertSee(
+                'data-matieres="['.$matiere->id.']"',
+                false
+            );
+    }
+
+    public function test_administrator_can_open_teacher_assignments_from_user_list(): void
+    {
+        $administrator = User::factory()->create([
+            'role' => UserRole::Administrator,
+        ]);
+        $teacher = User::factory()->create([
+            'role' => UserRole::Teacher,
+        ]);
+        $anotherTeacher = User::factory()->create([
+            'role' => UserRole::Teacher,
+        ]);
+        $accountant = User::factory()->create([
+            'role' => UserRole::Accountant,
+        ]);
+
+        $this->actingAs($administrator)
+            ->get(route('users.index'))
+            ->assertOk()
+            ->assertSee(
+                'href="'.route('users.edit', $teacher).'#affectations-enseignant"',
+                false
+            )
+            ->assertSee(
+                'href="'.route('users.edit', $anotherTeacher).'#affectations-enseignant"',
+                false
+            )
+            ->assertDontSee(
+                'href="'.route('users.edit', $accountant).'#affectations-enseignant"',
+                false
+            )
+            ->assertSee('Affecter les cours et classes');
+    }
+
+    public function test_invalid_teacher_subject_assignment_returns_a_form_error(): void
+    {
+        $administrator = User::factory()->create([
+            'role' => UserRole::Administrator,
+        ]);
+        $teacher = User::factory()->create([
+            'role' => UserRole::Teacher,
+        ]);
+        [$classe] = $this->createAssignedPair();
+        [, $matiereNonLiee] = $this->createAssignedPair('Autre');
+
+        $this->actingAs($administrator)
+            ->from(route('users.edit', $teacher))
+            ->post(route('users.assignments.store', $teacher), [
+                'classe_id' => $classe->id,
+                'matiere_id' => $matiereNonLiee->id,
+            ])
+            ->assertRedirect(route('users.edit', $teacher))
+            ->assertSessionHasErrors([
+                'matiere_id' => 'Cette matière n’est pas enseignée dans le niveau ou l’option de la classe sélectionnée.',
+            ]);
+
+        $this->assertDatabaseMissing('affectations_enseignants', [
+            'user_id' => $teacher->id,
+            'classe_id' => $classe->id,
+            'matiere_id' => $matiereNonLiee->id,
         ]);
     }
 

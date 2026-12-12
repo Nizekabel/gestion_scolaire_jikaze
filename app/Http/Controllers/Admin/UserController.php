@@ -135,8 +135,19 @@ class UserController extends Controller
                 ->get();
             $viewData['matieres'] = Matiere::query()
                 ->where('statut', true)
+                ->with(['niveaux:id', 'options:id'])
                 ->orderBy('nom')
                 ->get();
+            $classes = $viewData['classes'];
+            $matieres = $viewData['matieres'];
+            $viewData['matieresParClasse'] = $classes
+                ->mapWithKeys(fn (Classe $classe): array => [
+                    $classe->id => $matieres
+                        ->filter(fn (Matiere $matiere): bool => $this->matiereEstAffecteeAClasse($matiere, $classe))
+                        ->pluck('id')
+                        ->values()
+                        ->all(),
+                ]);
             $viewData['affectations'] = AffectationEnseignant::query()
                 ->with(['classe.niveau', 'classe.option', 'matiere'])
                 ->where('user_id', $user->id)
@@ -278,7 +289,13 @@ class UserController extends Controller
         $classe = Classe::query()->findOrFail($data['classe_id']);
         $matiere = Matiere::query()->findOrFail($data['matiere_id']);
 
-        abort_unless($this->matiereEstAffecteeAClasse($matiere, $classe), 422);
+        if (! $this->matiereEstAffecteeAClasse($matiere, $classe)) {
+            return back()
+                ->withErrors([
+                    'matiere_id' => 'Cette matière n’est pas enseignée dans le niveau ou l’option de la classe sélectionnée.',
+                ])
+                ->withInput();
+        }
 
         AffectationEnseignant::query()->firstOrCreate([
             'user_id' => $user->id,
@@ -324,14 +341,18 @@ class UserController extends Controller
 
     private function matiereEstAffecteeAClasse(Matiere $matiere, Classe $classe): bool
     {
-        $matiereAuNiveau = $matiere->niveaux()
-            ->whereKey($classe->niveau_id)
-            ->exists();
+        $matiereAuNiveau = $matiere->relationLoaded('niveaux')
+            ? $matiere->niveaux->contains('id', $classe->niveau_id)
+            : $matiere->niveaux()
+                ->whereKey($classe->niveau_id)
+                ->exists();
 
         $matiereDansOption = $classe->option_id !== null
-            && $matiere->options()
-                ->whereKey($classe->option_id)
-                ->exists();
+            && ($matiere->relationLoaded('options')
+                ? $matiere->options->contains('id', $classe->option_id)
+                : $matiere->options()
+                    ->whereKey($classe->option_id)
+                    ->exists());
 
         return $matiereAuNiveau || $matiereDansOption;
     }
